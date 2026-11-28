@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261127
+- Version of general data points: 20261128
 - Version of variant data points: 20261127
 
 ### Remarks
