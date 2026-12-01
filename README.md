@@ -58,6 +58,20 @@ https://github.com/open3e/open3e/wiki/030-Installation-und-Inbetriebnahme-von-op
 # Setup CAN Bus
     sudo ip link set can0 up type can bitrate 250000
 
+# Using the internal CAN bus
+Most E3 devices answer UDS requests on the external CAN bus. Some devices of the new generation, e.g. Vitocal 200-A ie, answer only on the internal CAN bus (connector 72 at Vitocal 200-A ie). Please be aware of the following before connecting open3e to an internal bus:
+
+* On the internal bus, the device's own controller uses UDS as well, e.g. to configure, reset or update other units like the outdoor unit during commissioning and software updates.
+* A UDS request does not carry the address of the sender. A unit cannot tell a request of open3e from a request of its own controller. If both send at the same time, open3e may disturb such a process. Refer to [discussion #413](https://github.com/open3e/open3e/discussions/413).
+
+Until open3e is able to detect such situations by itself, we recommend:
+* Stop open3e and all other CAN clients before commissioning, service work or a software update of the device.
+* Read data points only. Do not write data points on the internal bus.
+* Read from the main controller (0x680) only and avoid requests to other units, especially the outdoor unit.
+* Use long poll cycles.
+
+As for open3e in general, there is no warranty (refer to the [license](LICENSE)). Please weigh the risks described above before using the internal bus. For more details and how to help us analyze the traffic of these devices, refer to the [wiki](https://github.com/open3e/open3e/wiki/037-Interner-CAN-Bus-%E2%80%90-Hinweise-und-Mitschnitte).
+
 # Depict System
 In advance of first time starting the client and after every firmware update, run 
     
@@ -375,6 +389,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 * `open3e_depictSystem`: uses the variable length variant if no variant of the measured length exists and the length does not exceed the length of the general data point
 * **Note:** For devices sending names shorter than 40 bytes, please run `open3e_depictSystem` again before writing DIDs 627-634
 * **DIDs 873 `LegionellaProtectionActivation`, 875 `LegionellaProtectionStartTime` and 876 `LegionellaProtectionWeekday`**: marked as writable (the hygiene program of the ViCare app), confirmed by switching it off and on and changing its start time and weekday on a Vitodens 222-W, refer to PR #418
+* **Using the internal CAN bus**: added notes on the risks of using open3e on the internal CAN bus (e.g. Vitocal 200-A ie) and recommendations, refer to section [Using the internal CAN bus](#using-the-internal-can-bus) and discussions #393 and #413
 
 ### 0.7.12 (2026-11-24)
 * Fixed `O3EUtf8` decoding: strings now end at the first NUL byte. Leftover bytes behind it caused a `UnicodeDecodeError`, e.g. for **DID 628 `CentralHeatingTwoCircuitName`**, refer to issue #409
