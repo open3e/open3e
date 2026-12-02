@@ -39,6 +39,8 @@ import open3e.Open3Edatapoints
 import open3e.Open3EdatapointsVariants
 import open3e.Open3Ecodecs
 from open3e.Open3Ecodecs import *
+import open3e.Open3EbusGuard
+from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 # import arbitrary python files as modules
 def import_path(path):
@@ -113,6 +115,7 @@ class O3Eclass():
                 self.numdps = len(self.dataIdentifiers)
 
         # select CAN / DoIP ~~~~~~~~~~~~~~~~~~
+        self.guard = None   # bus guard, CAN only
         if(doip != None):
             self.conn = DoIPClientUDSConnector(DoIPClient(doip, ecutx))
         else:
@@ -139,7 +142,8 @@ class O3Eclass():
             tp_addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=ecutx, rxid=ecurx) # Network layer addressing scheme
             stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
             stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load
-            self.conn = PythonIsoTpConnection(stack)                                                 # interface between Application and Transport layer
+            self.guard = open3e.Open3EbusGuard.get_guard(can)                                   # one per CAN interface, refer to Open3EbusGuard.py
+            self.conn = GuardedIsoTpConnection(stack, self.guard, ecurx)                           # interface between Application and Transport layer
 
         # UDS setup ~~~~~~~~~~~~~~~~~~
         udsoncan.setup_logging()
@@ -277,6 +281,8 @@ class O3Eclass():
                 decodedData = selectedSub.decode(string_bin_sub)
 
             return decodedData, selectedSub.id, idid
+        except BusGuardBlocked:
+            raise   # nothing was sent, the caller decides what to do
         except NegativeResponseException as e:
             return f'Device rejected this read access. Probably DID {idid} is not available. {e}', f'ERR/{hex(self.tx)}.{idid}', idid
         except Exception as e:
@@ -394,6 +400,8 @@ class O3Eclass():
                     # reset also on errors, otherwise every RawCodec keeps returning bytes instead of hex
                     open3e.Open3Ecodecs.flag_binary = False
             return ret1,ret2
+        except BusGuardBlocked:
+            raise   # nothing was sent, the caller decides what to do
         except NegativeResponseException as e:
             return f'Device rejected this write access. {e}', f'ERR/{hex(self.tx)}.{idid}'
         except Exception as e:

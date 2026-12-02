@@ -44,6 +44,16 @@ from udsoncan.connections import PythonIsoTpConnection
 
 logger = logging.getLogger(__name__)
 
+
+class _HideRefusals(logging.Filter):
+    # udsoncan logs every exception of a request as an error. A refusal of the guard
+    # is reported by open3e itself, once and in plain words.
+    def filter(self, record):
+        return "BusGuardBlocked" not in record.getMessage()
+
+
+logging.getLogger("UdsClient").addFilter(_HideRefusals())
+
 # ~~~~~~ classification ~~~~~~
 
 NONE = 0        # not the start of a diagnostic message
@@ -164,6 +174,9 @@ class BusGuard:
         # A new process knows nothing about the bus yet: the first request waits for a gap.
         self.last_foreign = self._mono()
         self.counters = {"critical": 0, "foreign": 0, "holds": 0, "refused": 0, "settled": 0}
+        # Reply identifiers of open3e's own connections: replies to our own requests are
+        # not somebody else's traffic and must not cause a gap before the next request.
+        self._own_rx: Dict[int, int] = {}
 
         self.state_file = None
         if use_state_file and fcntl is not None:
@@ -189,6 +202,8 @@ class BusGuard:
             return
         write_file = False
         with self._lock:
+            if cls == UDS and can_id in self._own_rx:
+                return      # most likely the reply to our own request. Critical frames always count.
             self.counters["foreign"] += 1
             self.last_foreign = self._mono()
             if cls == CRITICAL:
@@ -207,6 +222,19 @@ class BusGuard:
             if write_file:
                 self._write_file()
             logger.debug("bus guard: critical service 0x%02X on 0x%03X", sid, can_id)
+
+    def register_own(self, rxid: int):
+        """A connection of open3e receives its replies on rxid."""
+        with self._lock:
+            self._own_rx[rxid] = self._own_rx.get(rxid, 0) + 1
+
+    def unregister_own(self, rxid: int):
+        with self._lock:
+            n = self._own_rx.get(rxid, 0) - 1
+            if n > 0:
+                self._own_rx[rxid] = n
+            else:
+                self._own_rx.pop(rxid, None)
 
     def _held(self, now: float) -> bool:
         # caller holds the lock
@@ -457,9 +485,21 @@ class GuardedIsoTpConnection(PythonIsoTpConnection):
     stops whole requests only and never cuts a transfer already running.
     """
 
-    def __init__(self, isotp_layer, guard: Optional[BusGuard], name: Optional[str] = None):
+    def __init__(self, isotp_layer, guard: Optional[BusGuard], rxid: Optional[int] = None,
+                 name: Optional[str] = None):
         super().__init__(isotp_layer, name)
         self.guard = guard
+        self.rxid = rxid
+        if guard is not None and rxid is not None:
+            guard.register_own(rxid)
+
+    def close(self) -> None:
+        try:
+            super().close()
+        finally:
+            if self.guard is not None and self.rxid is not None:
+                self.guard.unregister_own(self.rxid)
+                self.rxid = None
 
     def specific_send(self, payload: bytes, timeout: Optional[float] = None) -> None:
         if self.guard is not None:

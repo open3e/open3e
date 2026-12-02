@@ -20,10 +20,13 @@ import os
 import sys
 
 import open3e.Open3Eclass
+import open3e.Open3EbusGuard
+from open3e.Open3EbusGuard import BusGuardBlocked
 from open3e.Open3Ecodecs import RawCodec
 from open3e.topology_analysis import TOPOLOGY_DIDS, build_topology_summary
 
 _BUS_ID_DID = 256
+GUARD_OBSERVE_S = 2     # watch the bus before sending, refer to Open3EbusGuard.py
 
 _USAGE_HINT = (
     'Usage examples:\n'
@@ -107,6 +110,8 @@ def _collect(devices: dict, devices_dir: str, args: argparse.Namespace, verbose:
             bus_id = None
             try:
                 bus_id, _ = ecu._readByDid(_BUS_ID_DID, raw=False)
+            except BusGuardBlocked:
+                raise
             except Exception:
                 pass
 
@@ -120,6 +125,8 @@ def _collect(devices: dict, devices_dir: str, args: argparse.Namespace, verbose:
                     val, _ = ecu._readByDid(did, raw=False)
                     if isinstance(val, dict) and val.get('Count', 0) > 0:
                         matrices.append(val)
+                except BusGuardBlocked:
+                    raise
                 except Exception:
                     pass
         finally:
@@ -167,6 +174,13 @@ def main():
                         help='Print JSON to stdout (instead of text table)')
     parser.add_argument('-v', '--verbose', action='store_true',
                         help='Show progress during data collection')
+    parser.add_argument('--busguard', choices=['on', 'off'], default='on',
+                        help='bus guard: stop if another tester programs a control unit (CAN only, default: on)')
+    parser.add_argument('--guard-observe', type=float, default=GUARD_OBSERVE_S, metavar='S',
+                        help=f'bus guard: seconds to watch the bus before sending (default: {GUARD_OBSERVE_S})')
+    parser.add_argument('--guard-dir', type=str, metavar='DIR',
+                        help='bus guard: directory of the status file shared between open3e processes '
+                             '(default: $OPEN3E_BUSGUARD_DIR or /tmp)')
 
     args = parser.parse_args()
 
@@ -176,7 +190,16 @@ def main():
     if args.verbose:
         print(f"Collecting topology data from {len(devices)} device(s):")
 
-    topology_data = _collect(devices, devices_dir, args, verbose=args.verbose)
+    open3e.Open3EbusGuard.configure(enabled=(args.busguard == 'on'), state_dir=args.guard_dir)
+    try:
+        if args.can is not None and args.busguard == 'on':
+            st = open3e.Open3EbusGuard.get_guard(args.can).observe(args.guard_observe)
+            if st['state'] == 'hold':
+                raise BusGuardBlocked(st)
+        topology_data = _collect(devices, devices_dir, args, verbose=args.verbose)
+    except BusGuardBlocked as e:
+        print(f"{e}\nNo topology read. Run it again when commissioning or the update is finished.", file=sys.stderr)
+        sys.exit(2)
 
     if not topology_data:
         print("No topology data collected — no devices responded.", file=sys.stderr)

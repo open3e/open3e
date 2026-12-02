@@ -404,6 +404,7 @@ def guarded_connection(guard):
     conn = bg.GuardedIsoTpConnection.__new__(bg.GuardedIsoTpConnection)
     conn.subconn = MagicMock()
     conn.guard = guard
+    conn.rxid = None
     return conn
 
 
@@ -479,3 +480,54 @@ def test_timeline_of_discussion_413():
     assert [t for t, _ in refused][-1] == at("08:09:10")
     assert (at("08:10:00"), 0x680) in sent, "polling resumes ten minutes after the last critical frame"
     assert g.status()["holds"] == 1
+
+
+# ~~~~~~ replies to open3e's own requests ~~~~~~
+
+def test_own_replies_cause_no_gap():
+    # on a real bus the reply to our own request is received like any foreign frame
+    c = Clock()
+    g = make_guard(c)
+    c.advance(1)
+    g.register_own(0x690)
+    note(g, 0x690, "1027620100AABBCC")
+    assert g.settle_remaining() == 0 and g.status()["foreign"] == 0
+    note(g, 0x680, "0322010C")          # but somebody else asking 0x680 does
+    assert g.settle_remaining() > 0
+
+
+def test_critical_frame_on_own_reply_id_still_holds():
+    # discussion #413: open3e read 0x68C while the controller updated it, replies on 0x69C
+    c = Clock()
+    g = make_guard(c)
+    g.register_own(0x69C)
+    note(g, 0x69C, "027601")
+    assert g.blocked()
+
+
+def test_register_own_is_counted():
+    c = Clock()
+    g = make_guard(c)
+    c.advance(1)
+    g.register_own(0x690)
+    g.register_own(0x690)
+    g.unregister_own(0x690)
+    note(g, 0x690, "0562010C1234")
+    assert g.settle_remaining() == 0, "still one connection on 0x690"
+    g.unregister_own(0x690)
+    note(g, 0x690, "0562010C1234")
+    assert g.settle_remaining() > 0
+
+
+def test_connection_registers_and_unregisters_reply_id():
+    c = Clock()
+    g = make_guard(c)
+    conn = bg.GuardedIsoTpConnection.__new__(bg.GuardedIsoTpConnection)
+    conn.subconn = MagicMock()
+    conn.guard, conn.rxid = g, 0x690
+    g.register_own(0x690)
+    conn.close()
+    conn.subconn.close.assert_called_once()
+    assert 0x690 not in g._own_rx
+    conn.close()                        # twice does no harm
+    assert 0x690 not in g._own_rx
