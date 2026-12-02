@@ -64,13 +64,51 @@ Most E3 devices answer UDS requests on the external CAN bus. Some devices of the
 * On the internal bus, the device's own controller uses UDS as well, e.g. to configure, reset or update other units like the outdoor unit during commissioning and software updates.
 * A UDS request does not carry the address of the sender. A unit cannot tell a request of open3e from a request of its own controller. If both send at the same time, open3e may disturb such a process. Refer to [discussion #413](https://github.com/open3e/open3e/discussions/413).
 
-Until open3e is able to detect such situations by itself, we recommend:
+open3e detects such situations and stops sending, refer to [Bus guard](#bus-guard). However, the guard cannot see the first foreign message coming, so we still recommend:
 * Stop open3e and all other CAN clients before commissioning, service work or a software update of the device.
+* Use listener mode (option `-l`) instead of single command line calls. It watches the bus all the time.
 * Read data points only. Do not write data points on the internal bus.
 * Read from the main controller (0x680) only and avoid requests to other units, especially the outdoor unit.
 * Use long poll cycles.
 
 As for open3e in general, there is no warranty (refer to the [license](LICENSE)). Please weigh the risks described above before using the internal bus. For more details and how to help us analyze the traffic of these devices, refer to the [wiki](https://github.com/open3e/open3e/wiki/037-Interner-CAN-Bus-%E2%80%90-Hinweise-und-Mitschnitte).
+
+# Bus guard
+open3e watches the CAN bus for diagnostic messages (UDS) of other testers, e.g. the device's own controller. It is active for all tools using CAN (`open3e`, `open3e_depictSystem`, `open3e_depictSysDev`, `open3e_topology`) and switched on by default. With DoIP there is no guard.
+
+* **Critical services:** If another tester changes the diagnostic session, resets a unit, starts a routine or downloads data (UDS services 0x10, 0x11, 0x31, 0x34-0x37), open3e sends nothing for 10 minutes after the last such message.
+* **Ordinary requests:** If another tester just reads or writes data, open3e waits for a gap of 150 ms (at most 1.5 s) before its next request.
+* **Before sending:** `open3e_depictSystem` and `open3e_depictSysDev` watch the bus for 10 s before scanning, listener mode and `open3e_topology` for 2 s, single command line calls for 150 ms.
+
+What happens during a hold:
+* **Command line:** nothing is sent, a message is shown and the exit code is 2. With option `-t`, cycles are skipped until the hold ends.
+* **Listener mode:** cyclic reads are skipped. Commands are not executed and reported on topic `<topic>/ERR`. Writes are never deferred.
+* **depictSystem, depictSysDev, topology:** the scan stops, no files are written. Existing files are kept. Run it again when commissioning or the update is finished.
+
+In listener mode, the state of the guard is published on topic `<topic>/busguard` (retained) on every change and every 60 s during a hold, e.g.
+
+    {"state": "hold", "enabled": true, "id": "0x69C", "sid": "0x76", "since": 1796211012.9, "last": 1796211012.9, "until": 1796211612.9, "remaining": 600, ...}
+
+A hold is shared between all open3e processes on the same host via a status file `/tmp/open3e-busguard-<interface>.json`. With Docker, processes in different containers do not share `/tmp`. Set environment variable `OPEN3E_BUSGUARD_DIR` (or option `--guard-dir`) to a folder mounted into all containers.
+
+Options (all tools):
+
+    --busguard on|off       switch the guard on (default) or off
+    --guard-dir DIR         directory of the status file (default: $OPEN3E_BUSGUARD_DIR or /tmp)
+
+Options of `open3e`, `open3e_depictSystem` and `open3e_depictSysDev`:
+
+    --guard-hold MIN        minutes without sending after the last critical message (default: 10)
+
+Option of `open3e`:
+
+    --guard-release         end a running hold, e.g. when commissioning is finished
+
+Option of `open3e_depictSystem`, `open3e_depictSysDev` and `open3e_topology`:
+
+    --guard-observe S       seconds to watch the bus before sending
+
+In listener mode, a hold is ended by the command `{"mode": "busguard-release"}`. A new critical message starts the next hold.
 
 # Depict System
 In advance of first time starting the client and after every firmware update, run 
@@ -241,7 +279,7 @@ In case of a "negative response" code when writing data, you may try to use the 
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd
     
     will listen for commands on topic open3e/cmnd with payload in json format:
-    {"mode":"read"|"read-raw"|"read-pure"|"read-all"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system", "data":[list of data], "addr":"ECU_addr"}
+    {"mode":"read"|"read-raw"|"read-pure"|"read-all"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system"|"busguard-release", "data":[list of data], "addr":"ECU_addr"}
     rem: "addr" is optional, otherwise default ECU address used
     
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd -r 0x6a1.1603,0x6a1.1831 -t 15 -m localhost:1883:open3e
@@ -290,6 +328,9 @@ In case of a "negative response" code when writing data, you may try to use the 
 
     to request system information which is then published on the system topic, e.g. open3e/system, as json:
     {"mode": "system"}
+
+    to end a hold of the bus guard (refer to section Bus guard), the state is published on e.g. open3e/busguard:
+    {"mode": "busguard-release"}
 
  
     Option -m is mandatory for this mode.
@@ -380,6 +421,12 @@ If you want to work on the codebase you can clone the repository and work in "ed
 **Hint: If you get an error like "A "pyproject.toml" file was found, but editable mode currently requires a setup.py based build." you are running an old pip version. Editable mode requires pip version >= 21.1.**
 
 # Changelog
+
+### 0.8.0 (unreleased)
+* **Bus guard**: open3e watches the CAN bus and stops sending while another tester, e.g. the device's own controller, changes the diagnostic session, resets a unit, starts a routine or downloads data. This protects commissioning and software updates on the internal CAN bus, refer to section [Bus guard](#bus-guard) and discussions #393 and #413. Thanks to boonkerz for the concept in open3e-esp32
+* New options `--busguard`, `--guard-hold`, `--guard-dir`, `--guard-release` and `--guard-observe`, new listener command `busguard-release` and status topic `<topic>/busguard`
+* `open3e` exits with code 2 if nothing was sent because of a hold
+* `open3e_depictSystem` and `open3e_depictSysDev` write all files after the complete scan only. A scan stopped by the bus guard leaves the existing files unchanged
 
 ### 0.7.13 (2026-11-28)
 * **Data points with variable length**: a variant with length `0` marks a data point whose length changes at runtime. The length of the general data point is the upper limit. Reading takes all bytes of the response, writing sends the text plus one terminating NUL without padding. Writing with service 77 is rejected for such data points, refer to discussion #415
