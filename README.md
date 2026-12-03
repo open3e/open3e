@@ -89,7 +89,7 @@ In listener mode, the state of the guard is published on topic `<topic>/busguard
 
     {"state": "hold", "enabled": true, "id": "0x69C", "sid": "0x76", "since": 1796211012.9, "last": 1796211012.9, "until": 1796211612.9, "remaining": 600, ...}
 
-A hold is shared between all open3e processes on the same host via a status file `/tmp/open3e-busguard-<interface>.json`. With Docker, processes in different containers do not share `/tmp`. Set environment variable `OPEN3E_BUSGUARD_DIR` (or option `--guard-dir`) to a folder mounted into all containers.
+A hold is shared between all open3e processes on the same host via a status file `/tmp/open3e-busguard-<interface>.json`. With Docker, processes in different containers do not share `/tmp`. Set environment variable `OPEN3E_BUSGUARD_DIR` (or option `--guard-dir`) to a folder mounted into all containers. If you change the hold with `--guard-hold`, use the same value in all containers: the status file holds the time of the last critical frame, each process applies its own hold. Messages of the guard show times in the container's time zone, usually UTC. Set e.g. `TZ=Europe/Berlin` or mount `/etc/localtime` to see local time.
 
 Options (all tools):
 
