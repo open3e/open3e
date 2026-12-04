@@ -30,6 +30,7 @@ import importlib.util
 import json
 import logging
 import os
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
@@ -55,6 +56,8 @@ from rich.table import Table
 
 import open3e.Open3Edatapoints
 import open3e.Open3Eenums
+import open3e.Open3EbusGuard
+from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 
 # NOTE: do not use logging.getLogger(__name__) here — this module is also invoked
@@ -72,6 +75,7 @@ DEFAULT_LASTDID = 4000
 DEFAULT_LOG_FILE = "open3e_depictSysDev.log"
 DEFAULT_MAX_WORKERS = 32
 DEFAULT_DELAY_MS = 20
+DEFAULT_GUARD_OBSERVE_S = 10    # watch the bus before sending, refer to Open3EbusGuard.py
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~ data types ~~~~~~~~~~~~~~~~~~~~~~
@@ -127,6 +131,7 @@ class SharedCanContext:
         self.bus = SocketcanBus(channel=channel, bitrate=250000)
         self.notifier = can.Notifier(self.bus, listeners=[], timeout=1.0)
         self.channel = channel
+        self.guard = None       # bus guard, set by main()
 
     def open_stack(self, ecutx: int, ecurx: int) -> isotp.NotifierBasedCanStack:
         tp_addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=ecutx, rxid=ecurx)
@@ -159,7 +164,7 @@ def probe_ecu(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx: in
             conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
         else:
             stack = shared.open_stack(tx, rx)
-            conn = PythonIsoTpConnection(stack)
+            conn = GuardedIsoTpConnection(stack, shared.guard, rx)
 
         config = make_client_config()
         with Client(conn, config=config) as client:
@@ -182,7 +187,7 @@ def probe_ecu(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx: in
         devprop = prop_str(iprop, e3_devices)
         logger.info("ECU found: %s : %s (%.3fs)", hex(tx), devprop, time.monotonic() - t0)
         return EcuInfo(tx=tx, devprop=devprop)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, BusGuardBlocked):
         raise
     except Exception as e:
         logger.warning("probe %s failed: %s", hex(tx), e)
@@ -204,7 +209,7 @@ def scan_ecu_dids(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx
             conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
         else:
             stack = shared.open_stack(tx, rx)
-            conn = PythonIsoTpConnection(stack)
+            conn = GuardedIsoTpConnection(stack, shared.guard, rx)
 
         config = make_client_config(p2_timeout=3)
         with Client(conn, config=config) as client:
@@ -226,14 +231,14 @@ def scan_ecu_dids(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx
                                          hex(tx), did, time.monotonic() - t0)
                 except udsoncan.exceptions.NegativeResponseException:
                     logger.debug("DID %s/%d: not present (%.3fs)", hex(tx), did, time.monotonic() - t0)
-                except KeyboardInterrupt:
+                except (KeyboardInterrupt, BusGuardBlocked):
                     raise
                 except Exception as e:
                     logger.warning("DID %s/%d: error %s", hex(tx), did, e)
                 progress_cb(tx, did - startdid + 1, len(lstfounds))
                 if delay_ms > 0:
                     time.sleep(delay_ms / 1000.0)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, BusGuardBlocked):
         raise
     except Exception as e:
         logger.error("ECU %s: scan setup failed: %s", hex(tx), e)
@@ -514,6 +519,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
                          choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="file log verbosity (default: INFO)")
     parser.add_argument("--log-file", type=str, default=DEFAULT_LOG_FILE,
                          help=f"log file path (default: {DEFAULT_LOG_FILE} in CWD)")
+    parser.add_argument("--busguard", choices=['on', 'off'], default='on',
+                         help="bus guard: stop the scan if another tester programs a control unit (CAN only, default: on)")
+    parser.add_argument("--guard-observe", type=float, default=DEFAULT_GUARD_OBSERVE_S, metavar="S",
+                         help="bus guard: seconds to watch the bus before sending (default: %d)" % DEFAULT_GUARD_OBSERVE_S)
+    parser.add_argument("--guard-hold", type=float, metavar="MIN",
+                         help="bus guard: minutes without sending after the last critical frame (default: %d)"
+                              % (open3e.Open3EbusGuard.HOLD_S // 60))
+    parser.add_argument("--guard-dir", type=str, metavar="DIR",
+                         help="bus guard: directory of the status file shared between open3e processes "
+                              "(default: $OPEN3E_BUSGUARD_DIR or /tmp)")
     return parser
 
 
@@ -535,8 +550,27 @@ def main(argv=None):
     did_enums = read_didenums(os.path.join(open3e_path, "DidEnums.txt"))
     did_variants = get_variants_dict(open3e_path)
 
+    open3e.Open3EbusGuard.configure(enabled=(args.busguard == 'on'),
+                                    hold=(args.guard_hold * 60 if args.guard_hold is not None else None),
+                                    state_dir=args.guard_dir)
+
     shared = SharedCanContext(can_channel) if doip_ip is None else None
     try:
+        if shared is not None and args.busguard == 'on':
+            # The scan sends many requests in a short time. Watch the bus first and do not
+            # start while another tester is programming a control unit.
+            shared.guard = open3e.Open3EbusGuard.get_guard(can_channel)
+            with console.status(f"Bus guard: watching {can_channel} ...") as status:
+                st = shared.guard.observe(args.guard_observe,
+                                          lambda left: status.update(f"Bus guard: watching {can_channel} ... {left:.0f} s"))
+            if st["state"] == "hold":
+                console.print(open3e.Open3EbusGuard.describe(st))
+                console.print("Scan not started. Run it again when commissioning or the update is finished.")
+                return 2
+            if st["foreign"] > 0:
+                console.print(f"Bus guard: {st['foreign']} foreign UDS messages seen, "
+                              "the scan leaves a gap after each of them and may take longer.")
+
         discovery_workers = args.workers if args.workers else min(DEFAULT_MAX_WORKERS,
                                                                     args.lastcob - args.startcob + 1)
 
@@ -548,10 +582,6 @@ def main(argv=None):
 
         console.print(f"{len(ecus)} responding ECUs found.")
 
-        # devices.json reflects discovery results only, written before DID scan
-        # (matches Open3E_depictSystem.py's behavior/timing)
-        write_devices_json(ecus)
-
         did_workers = args.workers if args.workers else min(DEFAULT_MAX_WORKERS, max(len(ecus), 1))
 
         dashboard = DepictDashboard()
@@ -562,6 +592,9 @@ def main(argv=None):
             results = run_did_scans(ecus, shared, doip_ip, args.startdid, args.lastdid, did_workers, dashboard,
                                      delay_ms=args.delay_ms)
 
+        # devices.json reflects discovery results only. Written after the DID scan, so a
+        # scan stopped by the bus guard leaves all files as they were.
+        write_devices_json(ecus)
         for e in ecus:
             lstdids = results.get(e.tx, [])
             if args.simul:
@@ -570,10 +603,14 @@ def main(argv=None):
 
         elapsed = time.monotonic() - t_start
         print_summary(console, ecus, results, elapsed)
+    except BusGuardBlocked as e:
+        console.print(str(e))
+        console.print("Scan stopped, no files written. Run it again when commissioning or the update is finished.")
+        return 2
     finally:
         if shared is not None:
             shared.close()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

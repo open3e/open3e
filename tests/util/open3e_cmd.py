@@ -1,3 +1,4 @@
+import os
 import sys
 import subprocess
 
@@ -6,7 +7,7 @@ from tests.util.wait import wait_for
 
 OPEN3E_PROCESS_CMD = [sys.executable, "-m", "open3e.Open3Eclient"]
 OPEN3E_DEFAULT_ARGUMENTS = [
-    "-c", "vcan0",
+    "-c", "vcan3",
     "-cnfg", "tests/integration/test_data/device_config/devices.json",
 ]
 
@@ -45,13 +46,13 @@ def write_raw(ecu, did, value):
 
 
 @contextmanager
-def listen():
+def listen(additional_arguments=[], env=None):
     try:
         process = _start_open3e_process_detached([
           "-l", MQTT_LISTEN_CMD_TOPIC,
           "-m", f"{MQTT_BROKER_ADDRESS}:{MQTT_BROKER_PORT}:{MQTT_BASE_TOPIC}",
           "-mfstr", f"{MQTT_FORMAT_STRING}",
-        ])
+        ] + additional_arguments, env)
         yield process
     finally:
         process.terminate()
@@ -69,12 +70,13 @@ def _run_open3e_process(arguments):
     )
 
 
-def _start_open3e_process_detached(arguments):
+def _start_open3e_process_detached(arguments, env=None):
     return subprocess.Popen(
         OPEN3E_PROCESS_CMD + OPEN3E_DEFAULT_ARGUMENTS + arguments,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=None if env is None else {**os.environ, **env},
     )
 
 
