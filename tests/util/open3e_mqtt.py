@@ -13,6 +13,7 @@ class Open3EMqttClient:
 
     def __init__(self, mqtt_client):
         self.received_messages = {}
+        self.history = []   # all messages in order of arrival: (topic, payload)
         self.mqtt_client = mqtt_client
         self.online_flag = OnlineFlag("offline")
         self._setup()
@@ -25,6 +26,7 @@ class Open3EMqttClient:
                 self.online_flag = OnlineFlag(msg.payload.decode())
             else:
                 self.received_messages[msg.topic] = msg.payload.decode()
+                self.history.append((msg.topic, msg.payload.decode()))
 
         self.mqtt_client.on_message = on_message
 
@@ -38,6 +40,23 @@ class Open3EMqttClient:
     def publish_cmd(self, mode, addr, data):
         cmd_payload = {"mode": mode, "addr": addr, "data": data}
         self.mqtt_client.publish(open3e.MQTT_LISTEN_CMD_TOPIC, json.dumps(cmd_payload))
+
+    def subscribe_topic(self, subtopic):
+        self.mqtt_client.subscribe(f"{open3e.MQTT_BASE_TOPIC}/{subtopic}")
+
+    def clear_retained(self, subtopic):
+        self.mqtt_client.publish(f"{open3e.MQTT_BASE_TOPIC}/{subtopic}", b"", retain=True)
+
+    def publish_raw_cmd(self, payload: dict):
+        self.mqtt_client.publish(open3e.MQTT_LISTEN_CMD_TOPIC, json.dumps(payload))
+
+    def messages(self, subtopic):
+        """Payloads received on <base>/<subtopic>, oldest first."""
+        topic = f"{open3e.MQTT_BASE_TOPIC}/{subtopic}"
+        return [p for t, p in self.history if t == topic]
+
+    def did_topic(self, ecu, did):
+        return self.__topic_name(ecu, did, "")[len(open3e.MQTT_BASE_TOPIC) + 1:]
 
     def received_messages_count(self):
         return len(self.received_messages)
