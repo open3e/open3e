@@ -400,7 +400,7 @@ def main():
         value,idstr =  dicEcus[addr].readPure(did)
         showread(addr, did, value, idstr, json, msglvl)    
 
-
+    jsonout = []  # read results of the current pass, for --jsonout
     def showread(addr, did, value, idstr, fjson=None, msglvl=0):   
         """
         :param msglvl: bcd: 1=didnr, 2=didname, 4=ecuaddr
@@ -429,7 +429,9 @@ def main():
             if(args.verbose == True):
                 print (dev_of_addr(addr), did, idstr, json.dumps(value))
         else:
-            if(args.verbose == True):
+            if(args.jsonout):
+                jsonout.append({"ecu": dev_of_addr(addr), "did": did, "id": idstr, "value": value})
+            elif(args.verbose == True):
                 print (dev_of_addr(addr), did, idstr, json.dumps(value))
             else:
                 mlst = []
@@ -502,6 +504,7 @@ def main():
     parser.add_argument("-muser", "--mqttuser", type=str, help="mqtt username:password")
     parser.add_argument("-mcid", "--mqttclientid", type=str, help="mqtt client id of open3e")
     parser.add_argument("-j", "--json", action='store_true', help="send JSON structure")
+    parser.add_argument("-J", "--jsonout", action='store_true', help="print the results of each read pass as one JSON list to stdout")
     parser.add_argument("-v", "--verbose", action='store_true', help="verbose info")
     parser.add_argument("--busguard", choices=['on','off'], default='on', help="bus guard: stop sending while another tester programs a control unit (CAN only, default: on)")
     parser.add_argument("--guard-hold", type=float, metavar="MIN", help=f"bus guard: minutes without sending after the last critical frame (default: {open3e.Open3EbusGuard.HOLD_S // 60})")
@@ -602,10 +605,14 @@ def main():
                         ensure_ecu(ecudidsub[0])
                         readbydid(addr=ecudidsub[0], did=ecudidsub[1], raw=args.raw, msglvl=mlvl, sub=ecudidsub[2])
                         time.sleep(0.02)
+                    if(args.jsonout):
+                        print(json.dumps(jsonout), flush=True)
+                        jsonout.clear()
                     if held:
                         held = False
                         print("Bus guard: bus is free again, continuing", file=sys.stderr)
                 except BusGuardBlocked as e:
+                    jsonout.clear()     # drop the incomplete pass
                     if(args.timestep == None):
                         raise
                     if not held:        # report once, skip cycles until the hold ends
