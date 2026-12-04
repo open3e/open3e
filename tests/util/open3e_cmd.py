@@ -6,7 +6,7 @@ from tests.util.wait import wait_for
 
 OPEN3E_PROCESS_CMD = [sys.executable, "-m", "open3e.Open3Eclient"]
 OPEN3E_DEFAULT_ARGUMENTS = [
-    "-c", "vcan0",
+    "-c", "vcan3",
     "-cnfg", "tests/integration/test_data/device_config/devices.json",
 ]
 

@@ -13,7 +13,7 @@ services:
     container_name: virtuale3
     image: ghcr.io/lgraf/vituale3:sha-9bfe61b
     network_mode: host
-    command: ["-c", "vcan0", "-cnfg", "/devices.json"]
+    command: ["-c", "vcan3", "-cnfg", "/devices.json"]
     volumes:
       - "./test_data/device_config/virtuale3/devices.json:/devices.json"
       - "./test_data/device_config/virtuale3/Open3Edatapoints_6a1.py:/Open3Edatapoints_6a1.py"
