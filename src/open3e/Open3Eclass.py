@@ -305,7 +305,7 @@ class O3Eclass():
                 string_bin,_ = self.readPure(did, binary=True)
                 if(not isinstance(string_bin, bytes)):
                     raise
-                print(f"Note: Length of DID {did} at {hex(self.tx)} does not fit the codec, decoded with variable length. Running open3e_depictSystem again should fix this.")
+                print(f"Note: Length of DID {did} at {hex(self.tx)} does not fit the codec, decoded with variable length. Running open3e_depictSystem again should fix this.", file=sys.stderr)
                 with open3e.Open3Ecodecs.codec_lock:
                     open3e.Open3Ecodecs.flag_rawmode = raw
                     return varcodec.decode(string_bin), varcodec.id

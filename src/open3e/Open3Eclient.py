@@ -551,7 +551,7 @@ def main():
             dicDevAddrs[device] = addrtx
     else:
         if(args.config is not None):
-            print(f"Configuration file {args.config} not found, continuing with generic DID list, ECU {hex(deftx)}")
+            print(f"Configuration file {args.config} not found, continuing with generic DID list, ECU {hex(deftx)}", file=sys.stderr)
         # only default device
         ecu = open3e.Open3Eclass.O3Eclass(ecutx=deftx, doip=args.doip, can=args.can, dev=args.dev)
         dicEcus[deftx] = ecu
@@ -713,7 +713,7 @@ def main():
     # close all connections before exit
     for ecu in dicEcus.values():
         if(args.verbose):
-            print(f"closing {hex(ecu.tx)} - bye!")
+            print(f"closing {hex(ecu.tx)} - bye!", file=sys.stderr)
         ecu.close()
 
     if(mqtt_client != None):

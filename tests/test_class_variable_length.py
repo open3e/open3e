@@ -108,7 +108,7 @@ def test_read_fallback_prints_hint(capsys):
     ecu = ecu_without_connection(FIXED_CODEC, read_error=InvalidResponseException(MagicMock(), "incomplete"),
                                  pure_data=bytes.fromhex("484b3100"))
     ecu.readByDid(DID, raw=False)
-    assert "open3e_depictSystem" in capsys.readouterr().out
+    assert "open3e_depictSystem" in capsys.readouterr().err
 
 
 def test_write_fixed_length_service77_still_allowed():

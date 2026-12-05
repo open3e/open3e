@@ -165,9 +165,7 @@ For more detailed description of the command line arguments see also the [accord
     -J, --jsonout           print the results of each read pass (-r) as one JSON list to stdout,
                             e.g. `[{"ecu": "vcal", "did": 268, "id": "FlowTemperatureSensor", "value": {...}}]`
                             With -t one list per pass (JSON Lines). A failed read is an entry with
-                            `"id": "ERR/<ecu>.<did>"` and the error text as value. Don't combine with -v,
-                            which adds `closing ... - bye!` to stdout. Without devices.json, a notice
-                            on stdout comes first.
+                            `"id": "ERR/<ecu>.<did>"` and the error text as value.
     -v, --verbose           verbose info
     -l, --listen            mqtt topic to listen for commands, e.g. `open3e/cmnd`
     @argsfile               use arguments given in a file. Seperate line for each argument. No linebreak after final entry. 
