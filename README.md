@@ -429,6 +429,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 * New options `--busguard`, `--guard-hold`, `--guard-dir`, `--guard-release` and `--guard-observe`, new listener command `busguard-release` and status topic `<topic>/busguard`
 * `open3e` exits with code 2 if nothing was sent because of a hold
 * `open3e_depictSystem` and `open3e_depictSysDev` write all files after the complete scan only. A scan stopped by the bus guard leaves the existing files unchanged
+* New option `-J`/`--jsonout`: prints the results of each read pass (`-r`) as one JSON list to stdout, with `-t` one list per pass (JSON Lines), refer to PR #421. Thanks to geowiwi
 * Notices go to stderr now: missing `devices.json`, `closing ... - bye!` with `-v` and the hint about a data point length that does not fit the codec. Scripts reading these notices from stdout need to read stderr
 
 ### 0.7.13 (2026-11-28)
