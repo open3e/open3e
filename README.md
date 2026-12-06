@@ -75,7 +75,7 @@ As for open3e in general, there is no warranty (refer to the [license](LICENSE))
 open3e watches the CAN bus for diagnostic messages (UDS) of other testers, e.g. the device's own controller. It is active for all tools using CAN (`open3e`, `open3e_depictSystem`, `open3e_depictSysDev`, `open3e_topology`) and switched on by default. With DoIP there is no guard.
 
 * **Critical services:** If another tester changes the diagnostic session, resets a unit, starts a routine or downloads data (UDS services 0x10, 0x11, 0x31, 0x34-0x37), open3e sends nothing for 10 minutes after the last such message.
-* **Ordinary requests:** If another tester just reads or writes data, open3e waits for a gap of 150 ms (at most 1.5 s) before its next request.
+* **Ordinary requests:** If another tester just read or wrote data of the same unit, open3e waits for a gap of 150 ms (at most 1.5 s) before its next request to that unit. Only there do two testers share CAN identifiers, as a unit replies to every tester on the same identifier. Traffic to other units, e.g. Viessmann's own service 0x77 on the internal bus, does not delay open3e (refer to discussion #393).
 * **Before sending:** `open3e_depictSystem` and `open3e_depictSysDev` watch the bus for 10 s before scanning, listener mode and `open3e_topology` for 2 s, single command line calls for 150 ms.
 
 What happens during a hold:
@@ -427,6 +427,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 ### 0.8.0 (unreleased)
 * **Bus guard**: open3e watches the CAN bus and stops sending while another tester, e.g. the device's own controller, changes the diagnostic session, resets a unit, starts a routine or downloads data. This protects commissioning and software updates on the internal CAN bus, refer to section [Bus guard](#bus-guard) and discussions #393 and #413. Thanks to boonkerz for the concept in open3e-esp32
 * New options `--busguard`, `--guard-hold`, `--guard-dir`, `--guard-release` and `--guard-observe`, new listener command `busguard-release` and status topic `<topic>/busguard`
+* Ordinary traffic of other testers delays requests only to the same unit, like e3oncan and open3e-esp32 do, refer to discussion #393
 * `open3e` exits with code 2 if nothing was sent because of a hold
 * `open3e_depictSystem` and `open3e_depictSysDev` write all files after the complete scan only. A scan stopped by the bus guard leaves the existing files unchanged
 * New option `-J`/`--jsonout`: prints the results of each read pass (`-r`) as one JSON list to stdout, with `-t` one list per pass (JSON Lines), refer to PR #421. Thanks to geowiwi

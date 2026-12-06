@@ -314,7 +314,7 @@ def main():
         isotp_params = get_isotp_params()
         stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
         stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load
-        conn = GuardedIsoTpConnection(stack, guard, ecurx)                                  # interface between Application and Transport layer, asks the bus guard
+        conn = GuardedIsoTpConnection(stack, guard, ecurx, txid=ecutx)                                # interface between Application and Transport layer, asks the bus guard
         return bus, conn
 
 

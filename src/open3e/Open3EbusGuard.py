@@ -13,9 +13,13 @@ sent by this host and answers two questions before open3e sends a request:
 
 * Is a programming-type exchange going on? Then nothing is sent until the bus
   has been free of such frames for the hold time (default 10 minutes).
-* Did somebody else just ask something ordinary? Then wait for a short gap
-  first (150 ms), bounded (1.5 s), so a controller polling all day cannot
-  silence open3e.
+* Did somebody else just ask the same unit something ordinary, or did it just
+  answer somebody else? Then wait for a short gap first (150 ms), bounded
+  (1.5 s), so a controller polling all day cannot silence open3e. Only the
+  same unit counts: two testers share identifiers only there, as the unit
+  replies to every tester on the same identifier. Traffic to other units, such
+  as Viessmann's own service 0x77 running all day on an internal bus, does not
+  delay open3e (refer to discussion #393).
 
 The guard cannot see the first foreign frame coming, so one request of open3e
 may still coincide with it.
@@ -65,7 +69,7 @@ ID_LAST = 0x6FF
 CAN_FILTER = {"can_id": 0x680, "can_mask": 0x780, "extended": False}   # 0x680..0x6FF
 
 HOLD_S = 10 * 60        # silence after the last programming-type frame
-SETTLE_S = 0.15         # gap to leave after an ordinary foreign message ...
+SETTLE_S = 0.15         # gap to leave after an ordinary foreign message on the same unit ...
 SETTLE_MAX_S = 1.5      # ... and the longest a request of ours is delayed for it
 
 ENV_DIR = "OPEN3E_BUSGUARD_DIR"
@@ -171,8 +175,10 @@ class BusGuard:
         self.last_sid = None
         self.hold_since = 0.0       # epoch of the first critical frame of the current hold
         self.released = 0.0         # epoch of the last release (by hand or by switching on)
-        # A new process knows nothing about the bus yet: the first request waits for a gap.
-        self.last_foreign = self._mono()
+        # When somebody else last used each identifier (monotonic). A new process knows
+        # nothing about the bus yet: requests within its first gap wait for its end.
+        self._started = self._mono()
+        self._last_seen: Dict[int, float] = {}
         self.counters = {"critical": 0, "foreign": 0, "holds": 0, "refused": 0, "settled": 0}
         # Reply identifiers of open3e's own connections: replies to our own requests are
         # not somebody else's traffic and must not cause a gap before the next request.
@@ -205,7 +211,7 @@ class BusGuard:
             if cls == UDS and can_id in self._own_rx:
                 return      # most likely the reply to our own request. Critical frames always count.
             self.counters["foreign"] += 1
-            self.last_foreign = self._mono()
+            self._last_seen[can_id] = self._mono()
             if cls == CRITICAL:
                 now = self._clock()
                 self.counters["critical"] += 1
@@ -247,23 +253,30 @@ class BusGuard:
         with self._lock:
             return self._held(self._clock())
 
-    def settle_remaining(self) -> float:
-        """Seconds still to wait after an ordinary foreign message; 0 means go."""
+    def settle_remaining(self, txid: int, rxid: Optional[int] = None) -> float:
+        """Seconds still to wait before asking the unit with request identifier txid,
+        because somebody else just asked it (txid) or it just answered somebody else
+        (rxid, default txid + 0x10); 0 means go."""
         if not self.enabled:
             return 0.0
+        if rxid is None:
+            rxid = txid + 0x10
         with self._lock:
-            return max(0.0, SETTLE_S - (self._mono() - self.last_foreign))
+            last = max(self._started, self._last_seen.get(txid, 0.0), self._last_seen.get(rxid, 0.0))
+            return max(0.0, SETTLE_S - (self._mono() - last))
 
-    def check(self):
-        """Call right before sending a request: waits for a gap, raises BusGuardBlocked while held."""
+    def check(self, txid: Optional[int] = None, rxid: Optional[int] = None):
+        """Call right before sending a request to the unit with request identifier txid:
+        waits for a gap on its identifiers, raises BusGuardBlocked while held. Without
+        txid only the hold is checked."""
         if not self.enabled:
             return
         if self.blocked():
             self._refuse()
         start = self._mono()
         settled = False
-        while True:
-            gap = self.settle_remaining()
+        while txid is not None:
+            gap = self.settle_remaining(txid, rxid)
             if gap <= 0 or self._mono() - start >= SETTLE_MAX_S:
                 break
             if not settled:
@@ -486,10 +499,12 @@ class GuardedIsoTpConnection(PythonIsoTpConnection):
     """
 
     def __init__(self, isotp_layer, guard: Optional[BusGuard], rxid: Optional[int] = None,
-                 name: Optional[str] = None):
+                 name: Optional[str] = None, txid: Optional[int] = None):
         super().__init__(isotp_layer, name)
         self.guard = guard
         self.rxid = rxid
+        self.txid = txid if txid is not None else (rxid - 0x10 if rxid is not None else None)
+        self._ids = (self.txid, rxid)   # kept after close(), which clears rxid
         if guard is not None and rxid is not None:
             guard.register_own(rxid)
 
@@ -503,5 +518,5 @@ class GuardedIsoTpConnection(PythonIsoTpConnection):
 
     def specific_send(self, payload: bytes, timeout: Optional[float] = None) -> None:
         if self.guard is not None:
-            self.guard.check()
+            self.guard.check(*self._ids)
         super().specific_send(payload, timeout)

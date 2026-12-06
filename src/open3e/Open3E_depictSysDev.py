@@ -164,7 +164,7 @@ def probe_ecu(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx: in
             conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
         else:
             stack = shared.open_stack(tx, rx)
-            conn = GuardedIsoTpConnection(stack, shared.guard, rx)
+            conn = GuardedIsoTpConnection(stack, shared.guard, rx, txid=tx)
 
         config = make_client_config()
         with Client(conn, config=config) as client:
@@ -209,7 +209,7 @@ def scan_ecu_dids(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx
             conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
         else:
             stack = shared.open_stack(tx, rx)
-            conn = GuardedIsoTpConnection(stack, shared.guard, rx)
+            conn = GuardedIsoTpConnection(stack, shared.guard, rx, txid=tx)
 
         config = make_client_config(p2_timeout=3)
         with Client(conn, config=config) as client:

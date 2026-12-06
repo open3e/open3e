@@ -15,6 +15,7 @@ import time
 from unittest.mock import MagicMock
 
 import can
+import isotp
 import pytest
 
 from open3e import Open3EbusGuard as bg
@@ -119,9 +120,9 @@ def test_hold():
     note(g, 0x680, "0322010C")
     assert not g.blocked(), "an ordinary request does not hold"
     c.advance(0.05)
-    assert g.settle_remaining() == pytest.approx(0.10), "but asks for a gap"
+    assert g.settle_remaining(0x680) == pytest.approx(0.10), "but asks for a gap"
     c.advance(0.10)
-    assert g.settle_remaining() == pytest.approx(0, abs=1e-9), "which ends"
+    assert g.settle_remaining(0x680) == pytest.approx(0, abs=1e-9), "which ends"
 
     note(g, 0x68C, "100B340044000100")
     assert g.blocked(), "a download holds"
@@ -161,8 +162,8 @@ def test_switched_off():
     g.set_enabled(False)
     note(g, 0x68C, "021101")
     assert not g.blocked(), "switched off: free"
-    assert g.settle_remaining() == 0, "switched off: no gap either"
-    g.check()       # does not raise
+    assert g.settle_remaining(0x68C) == 0, "switched off: no gap either"
+    g.check(0x68C)  # does not raise
     st = g.status()
     assert st["critical"] == 1 and st["state"] == "free" and not st["enabled"], "but still counts what it sees"
     c.advance(1)
@@ -196,11 +197,51 @@ def test_local_frames_ignored_unless_test_mode(monkeypatch):
 def test_first_request_waits_for_a_gap():
     c = Clock()
     g = make_guard(c)
-    assert g.settle_remaining() == pytest.approx(bg.SETTLE_S)
+    assert g.settle_remaining(0x680) == pytest.approx(bg.SETTLE_S)
     t0 = c.mono()
-    g.check()
+    g.check(0x680)
     assert c.mono() - t0 >= bg.SETTLE_S
     assert g.status()["settled"] == 1
+    assert g.settle_remaining(0x68C) == 0, "only the first gap of the process"
+
+
+def test_gap_only_for_the_same_unit():
+    # discussion #393: two testers share identifiers only when they ask the same unit
+    c = Clock()
+    g = make_guard(c)
+    c.advance(1)
+    note(g, 0x68C, "1009770204011122")      # service 77 to 0x68C, all day on an internal bus
+    note(g, 0x69C, "0177")
+    assert g.status()["foreign"] == 2, "counted"
+    assert g.settle_remaining(0x680) == 0, "but no gap for another unit"
+    t0 = c.mono()
+    g.check(0x680)
+    assert c.mono() == t0 and g.status()["settled"] == 0
+    assert g.settle_remaining(0x68C) == pytest.approx(bg.SETTLE_S), "somebody else asked 0x68C"
+    g.check(0x68C)
+    assert c.mono() - t0 >= bg.SETTLE_S and g.status()["settled"] == 1
+
+
+def test_gap_after_reply_of_the_unit_to_somebody_else():
+    c = Clock()
+    g = make_guard(c)
+    c.advance(1)
+    note(g, 0x690, "0562010C1234")          # 0x680 answered somebody else
+    assert g.settle_remaining(0x680) == pytest.approx(bg.SETTLE_S)
+    note(g, 0x6A5, "0562010C1234")          # a reply on a custom identifier
+    assert g.settle_remaining(0x685) == 0
+    assert g.settle_remaining(0x685, 0x6A5) == pytest.approx(bg.SETTLE_S)
+
+
+def test_check_without_unit_only_holds():
+    c = Clock()
+    g = make_guard(c)
+    t0 = c.mono()
+    g.check()                               # no gap at start ...
+    assert c.mono() == t0
+    note(g, 0x68C, "021101")
+    with pytest.raises(BusGuardBlocked):    # ... but the hold
+        g.check()
 
 
 def test_check_wait_is_bounded():
@@ -214,7 +255,7 @@ def test_check_wait_is_bounded():
         note(g, 0x68C, "0322010C")       # foreign request after every sleep
     g._sleep = busy_sleep
     t0 = c.mono()
-    g.check()
+    g.check(0x68C)
     assert c.mono() - t0 == pytest.approx(bg.SETTLE_MAX_S, abs=0.01)
 
 
@@ -223,7 +264,7 @@ def test_check_raises_while_held():
     g = make_guard(c)
     note(g, 0x69C, "037F3433")
     with pytest.raises(BusGuardBlocked) as e:
-        g.check()
+        g.check(0x680)
     assert "0x7F" in str(e.value) and "0x69C" in str(e.value)
     assert e.value.status["state"] == "hold"
     assert g.status()["refused"] == 1
@@ -239,7 +280,7 @@ def test_check_raises_if_hold_starts_during_gap():
         note(g, 0x68C, "100B340044000100")
     g._sleep = sleep_and_download
     with pytest.raises(BusGuardBlocked):
-        g.check()
+        g.check(0x680)
 
 
 def test_observe_stops_early_on_hold():
@@ -404,7 +445,8 @@ def guarded_connection(guard):
     conn = bg.GuardedIsoTpConnection.__new__(bg.GuardedIsoTpConnection)
     conn.subconn = MagicMock()
     conn.guard = guard
-    conn.rxid = None
+    conn.rxid = conn.txid = None
+    conn._ids = (None, None)
     return conn
 
 
@@ -424,6 +466,36 @@ def test_connection_sends_nothing_while_held():
     with pytest.raises(BusGuardBlocked):
         conn.specific_send(b"\x22\x01\x00")
     conn.subconn.specific_send.assert_not_called()
+
+
+def test_connection_waits_for_its_own_unit_only():
+    c = Clock()
+    g = make_guard(c)
+    c.advance(1)
+    conn = bg.GuardedIsoTpConnection(MagicMock(spec=isotp.TransportLayer), g, 0x690)
+    conn.subconn = MagicMock()
+    assert conn.txid == 0x680, "request identifier derived from the reply identifier"
+    custom = bg.GuardedIsoTpConnection(MagicMock(spec=isotp.TransportLayer), g, 0x6A5, txid=0x685)
+    custom.subconn = MagicMock()
+    assert custom.txid == 0x685
+
+    note(g, 0x68C, "0322010C")          # another unit
+    t0 = c.mono()
+    conn.specific_send(b"\x22\x01\x00")
+    assert c.mono() == t0
+    note(g, 0x680, "0322010C")          # the same unit
+    conn.specific_send(b"\x22\x01\x00")
+    assert c.mono() - t0 >= bg.SETTLE_S
+    note(g, 0x6A5, "0562010C1234")      # on its own reply identifier: most likely our reply
+    t0 = c.mono()
+    custom.specific_send(b"\x22\x01\x00")
+    assert c.mono() == t0
+    note(g, 0x685, "0322010C")          # somebody else asking the unit with the custom identifiers
+    t0 = c.mono()
+    custom.specific_send(b"\x22\x01\x00")
+    assert c.mono() - t0 >= bg.SETTLE_S
+    conn.close()
+    custom.close()
 
 
 def test_connection_without_guard():
@@ -469,7 +541,7 @@ def test_timeline_of_discussion_413():
             note(g, 0x69C, what)
         else:
             try:
-                g.check()
+                g.check(what)
                 sent.append((t, what))
             except BusGuardBlocked:
                 refused.append((t, what))
@@ -491,9 +563,9 @@ def test_own_replies_cause_no_gap():
     c.advance(1)
     g.register_own(0x690)
     note(g, 0x690, "1027620100AABBCC")
-    assert g.settle_remaining() == 0 and g.status()["foreign"] == 0
+    assert g.settle_remaining(0x680) == 0 and g.status()["foreign"] == 0
     note(g, 0x680, "0322010C")          # but somebody else asking 0x680 does
-    assert g.settle_remaining() > 0
+    assert g.settle_remaining(0x680) > 0
 
 
 def test_critical_frame_on_own_reply_id_still_holds():
@@ -513,10 +585,10 @@ def test_register_own_is_counted():
     g.register_own(0x690)
     g.unregister_own(0x690)
     note(g, 0x690, "0562010C1234")
-    assert g.settle_remaining() == 0, "still one connection on 0x690"
+    assert g.settle_remaining(0x680) == 0, "still one connection on 0x690"
     g.unregister_own(0x690)
     note(g, 0x690, "0562010C1234")
-    assert g.settle_remaining() > 0
+    assert g.settle_remaining(0x680) > 0
 
 
 def test_connection_registers_and_unregisters_reply_id():

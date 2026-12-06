@@ -143,7 +143,7 @@ class O3Eclass():
             stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
             stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load
             self.guard = open3e.Open3EbusGuard.get_guard(can)                                   # one per CAN interface, refer to Open3EbusGuard.py
-            self.conn = GuardedIsoTpConnection(stack, self.guard, ecurx)                           # interface between Application and Transport layer
+            self.conn = GuardedIsoTpConnection(stack, self.guard, ecurx, txid=ecutx)                         # interface between Application and Transport layer
 
         # UDS setup ~~~~~~~~~~~~~~~~~~
         udsoncan.setup_logging()
