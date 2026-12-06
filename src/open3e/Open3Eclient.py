@@ -29,6 +29,7 @@ from open3e.Open3EbusGuard import BusGuardBlocked
 from open3e.system.SystemInformation import *
 
 LISTEN_OBSERVE_S = 2      # listener mode: watch the bus before the first request, refer to Open3EbusGuard.py
+GUARD_STATUS_S = 60       # listener mode: publish the status of the bus guard at least this often
 
 def handle_exit(sig, frame):
     raise(SystemExit)
@@ -223,13 +224,14 @@ def main():
             guard_published = {"state": None, "at": 0.0}
 
             def publish_guard_status(force=False):
-                # retained status of the bus guard on <topic>/busguard: on change, every 60 s during a hold
+                # retained status of the bus guard on <topic>/busguard: on change and every 60 s,
+                # so the counters can be followed while the bus is free as well
                 if guard is None:
                     return
                 st = guard.status()
                 now = time.time()
                 if (not force) and st["state"] == guard_published["state"] and \
-                   (st["state"] != "hold" or now - guard_published["at"] < 60):
+                   now - guard_published["at"] < GUARD_STATUS_S:
                     return
                 if st["state"] != guard_published["state"] and guard_published["state"] is not None:
                     print(open3e.Open3EbusGuard.describe(st) if st["state"] == "hold" else "Bus guard: bus is free again, continuing")
@@ -243,6 +245,7 @@ def main():
                 if st["state"] == "hold":
                     print(open3e.Open3EbusGuard.describe(st))
                 guard_published["state"] = st["state"]
+                guard_published["at"] = time.time()
                 mqtt_client.publish(mqttTopic + "/busguard", json.dumps(st), qos=0, retain=True)
 
             if(readdids != None):

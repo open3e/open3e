@@ -83,7 +83,7 @@ What happens during a hold:
 * **Listener mode:** cyclic reads are skipped. Commands are not executed and reported on topic `<topic>/ERR`. Writes are never deferred.
 * **depictSystem, depictSysDev, topology:** the scan stops, no files are written. Existing files are kept. Run it again when commissioning or the update is finished.
 
-In listener mode, the state of the guard is published on topic `<topic>/busguard` (retained) on every change and every 60 s during a hold, e.g.
+In listener mode, the state of the guard is published on topic `<topic>/busguard` (retained) on every change and every 60 s, e.g.
 
     {"state": "hold", "enabled": true, "id": "0x69C", "sid": "0x76", "since": 1796211012.9, "last": 1796211012.9, "until": 1796211612.9, "remaining": 600, ...}
 
