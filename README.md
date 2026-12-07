@@ -424,6 +424,9 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.8.1 (2026-12-07)
+* `open3e --help` shows the git commit again instead of `(unknown)`: a build hook in `setup.py` writes it, as current setuptools_scm no longer does with a fixed version
+
 ### 0.8.0 (2026-12-07)
 * **Bus guard**: open3e watches the CAN bus and stops sending while another tester, e.g. the device's own controller, changes the diagnostic session, resets a unit, starts a routine or downloads data. This protects commissioning and software updates on the internal CAN bus, refer to section [Bus guard](#bus-guard) and discussions #393 and #413. Thanks to boonkerz for the concept in open3e-esp32
 * New options `--busguard`, `--guard-hold`, `--guard-dir`, `--guard-release` and `--guard-observe`, new listener command `busguard-release` and status topic `<topic>/busguard`

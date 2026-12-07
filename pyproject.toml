@@ -6,7 +6,7 @@
 requires = [
   "setuptools>=64",
   "wheel",               # for bdist package distribution
-  "setuptools_scm>=6.4", # for automated versioning
+  "setuptools_scm>=6.4", # adds all files tracked by git to the package
 ]
 
 # PEP 517 https://peps.python.org/pep-0517/
@@ -22,16 +22,13 @@ where = ["src"]
 # exclude = ["tests"]
 namespaces = true
 
-[tool.setuptools_scm]
-# write a version file at build time that contains the git ref, so that the ref is availble in the package code.
-version_file = "src/open3e/_scm_version.py"
-# override version file template, so that it contains the plain git ref, instead of the automatic generated version.
-version_file_template = 'git_ref = "{scm_version.node}"'
+# The git commit shown by `open3e --help` is written to src/open3e/_scm_version.py by setup.py.
+# setuptools_scm (see build-system) only adds the files tracked by git to the package.
 
 # PEP 621 https://peps.python.org/pep-0621/
 [project]
 name = "open3e"
-version = "0.8.0"
+version = "0.8.1"
 # for automated versioning by pypa/setuptools_scm. see https://peps.python.org/pep-0621/#dynamic
 # dynamic = ["version"]
 description = "Connects to E3 (vcal, vdens, vx3...) controllers via CAN or DOIP (UDS)."
