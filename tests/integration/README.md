@@ -14,13 +14,15 @@ Tests an open3e process against an instance of [virtualE3](https://github.com/ph
 
 Create a virtual can interface for communitcation between a open3e and virtualE3.
 
+The tests use `vcan3`, so that a simulator on `vcan0` used for other purposes is not affected.
+
 ```
 modprobe vcan
 ```
 
 ```
-ip link add dev vcan0 type vcan
-ip link set vcan0 up
+ip link add dev vcan3 type vcan
+ip link set vcan3 up
 ```
 
 See also: [virtual-can-interface](https://netmodule-linux.readthedocs.io/en/latest/howto/can.html#virtual-can-interface-vcan)
@@ -41,7 +43,7 @@ To start/stop the services without recreating the containers use `docker compose
 
 To cleanup your docker containers/network use `docker compose down`.
 
-If an mqtt broker is already running on localhost start only the virtualE3 service.
+If an mqtt broker is already running on `127.0.0.1:1883` (check with `ss -ltn | grep 1883`), start only the virtualE3 service. Tests using mqtt fail with `[Errno 111] Connection refused` if no broker listens there.
 
 ```
 cd /open3e/tests/integration

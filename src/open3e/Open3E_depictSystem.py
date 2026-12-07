@@ -20,6 +20,7 @@ import binascii
 import json
 import argparse
 import os
+import sys
 
 import udsoncan
 from udsoncan.client import Client
@@ -36,6 +37,8 @@ from doipclient.connectors import DoIPClientUDSConnector
 import open3e.Open3Edatapoints
 from open3e.Open3Edatapoints import *
 import open3e.Open3Eenums
+import open3e.Open3EbusGuard
+from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 from pathlib import Path
 import importlib.util
@@ -101,8 +104,8 @@ def main():
                             pass
                         else:
                             #raise Exception(e)
-                            if isinstance(e, KeyboardInterrupt):
-                                raise  # KeyboardInterrupt erneut werfen
+                            if isinstance(e, (KeyboardInterrupt, BusGuardBlocked)):
+                                raise  # KeyboardInterrupt erneut werfen, bus guard: stop the scan
                             print(f"# ECU {hex(tx)}: {e}")  # and continue...
                     # client done
                     client.close()
@@ -110,8 +113,8 @@ def main():
                         bus.shutdown()
             except Exception as e0:
                 # allow exit by KeyboardInterrupt 
-                if isinstance(e0, KeyboardInterrupt):
-                    raise  # KeyboardInterrupt erneut werfen
+                if isinstance(e0, (KeyboardInterrupt, BusGuardBlocked)):
+                    raise  # KeyboardInterrupt erneut werfen, bus guard: stop the scan
                 print(f"# ECU {hex(tx)}: {e0}")   # and continue...
             time.sleep(0.1)
         # all addresses done
@@ -162,8 +165,8 @@ def main():
                     else:
                         #raise Exception(e)
                         # allow exit by KeyboardInterrupt 
-                        if isinstance(e, KeyboardInterrupt):
-                            raise  # KeyboardInterrupt erneut werfen
+                        if isinstance(e, (KeyboardInterrupt, BusGuardBlocked)):
+                            raise  # KeyboardInterrupt erneut werfen, bus guard: stop the scan
                         print(f"# DID {did}: {e}")  # and continue...
                 # short rest before next did     
                 time.sleep(0.05)
@@ -272,6 +275,8 @@ def main():
                     sline += 'None,'
                 elif(varitem := dicvariants.get(did, {}).get(dlen)):
                     sline += varitem.getCodecString() + ','
+                elif(1 <= dlen <= genlen) and (varitem := dicvariants.get(did, {}).get(0)):  # variable length
+                    sline += varitem.getCodecString() + ','
                 else:
                     sline += 'RawCodec(' + str(dlen) + ', \"' + idstr + '\"),'                    
                 file.write(sline + '\n')
@@ -309,7 +314,7 @@ def main():
         isotp_params = get_isotp_params()
         stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
         stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load
-        conn = PythonIsoTpConnection(stack)                                                 # interface between Application and Transport layer
+        conn = GuardedIsoTpConnection(stack, guard, ecurx, txid=ecutx)                                # interface between Application and Transport layer, asks the bus guard
         return bus, conn
 
 
@@ -405,10 +410,32 @@ def main():
     parser.add_argument("-c", "--can", type=str, help="use CAN device, e.g. can0")
     parser.add_argument("-d", "--doip", type=str, help="use DoIP access, e.g. 192.168.1.1")
     parser.add_argument("-s", "--simul", action='store_true', help="write simulation data files")
+    parser.add_argument("--busguard", choices=['on','off'], default='on', help="bus guard: stop the scan if another tester programs a control unit (CAN only, default: on)")
+    parser.add_argument("--guard-observe", type=float, default=10, metavar="S", help="bus guard: seconds to watch the bus before sending (default: 10)")
+    parser.add_argument("--guard-hold", type=float, metavar="MIN", help=f"bus guard: minutes without sending after the last critical frame (default: {open3e.Open3EbusGuard.HOLD_S // 60})")
+    parser.add_argument("--guard-dir", type=str, metavar="DIR", help="bus guard: directory of the status file shared between open3e processes (default: $OPEN3E_BUSGUARD_DIR or /tmp)")
     args = parser.parse_args()
 
     if(args.can != None):
         can = args.can
+
+    # ++ bus guard +++++++
+    # The scan sends many requests in a short time. Watch the bus first and do not
+    # start while another tester is programming a control unit, refer to Open3EbusGuard.py
+    open3e.Open3EbusGuard.configure(enabled=(args.busguard == 'on'),
+                                    hold=(args.guard_hold * 60 if args.guard_hold is not None else None),
+                                    state_dir=args.guard_dir)
+    guard = None
+    if(args.doip == None) and (args.busguard == 'on'):
+        guard = open3e.Open3EbusGuard.get_guard(can)
+        print(f"bus guard: watching {can} for {args.guard_observe:.0f} s ...")
+        st = guard.observe(args.guard_observe)
+        if(st["state"] == "hold"):
+            print(open3e.Open3EbusGuard.describe(st))
+            print("Scan not started. Run it again when commissioning or the update is finished.")
+            return 2
+        if(st["foreign"] > 0):
+            print(f"bus guard: {st['foreign']} foreign UDS messages seen, the scan leaves a gap after each of them and may take longer.")
 
     # ++ peparations +++++++
     dataIdentifiers = dict(open3e.Open3Edatapoints.dataIdentifiers["dids"])
@@ -419,15 +446,25 @@ def main():
 
     did_variants = get_variants_dict(open3e_path)
 
-    # ++ scan ECUs/COB-IDs +++++++
-    lstEcus = scan_cobs(startcob, lastcob)
+    try:
+        # ++ scan ECUs/COB-IDs +++++++
+        lstEcus = scan_cobs(startcob, lastcob)
+
+        # ++ scan dids of each responding ECU +++++++
+        dicDids = {}
+        for cob,prop in lstEcus:
+            dicDids[cob] = scan_dids(cob, startdid, lastdid)
+    except BusGuardBlocked as e:
+        # files are written after the complete scan only, so all files stay as they were
+        print(f"\n{e}")
+        print("Scan stopped, no files written. Run it again when commissioning or the update is finished.")
+        return 2
 
     # ++ generate devices.json +++++++
     write_devices_json(lstEcus)
 
-    # ++ scan dids of each responding ECU +++++++
     for cob,prop in lstEcus:
-        lstdids = scan_dids(cob, startdid, lastdid)
+        lstdids = dicDids[cob]
         # write sumilation data for virtualE3in case
         if(args.simul):
             write_simul_datafile(lstdids, cob, prop)
@@ -444,4 +481,4 @@ def main():
     print("\nrun open3e with -mqtt and -a to get EVERYTHING on your MQTT app.")
     
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

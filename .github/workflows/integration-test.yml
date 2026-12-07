@@ -24,11 +24,11 @@ jobs:
       - name: Setup virtual CAN interface
         run: |
           sudo modprobe vcan
-          sudo ip link add dev vcan0 type vcan
-          sudo ip link set up vcan0
+          sudo ip link add dev vcan3 type vcan
+          sudo ip link set up vcan3
 
           echo "can interface stats"
-          ip -details -statistics link show vcan0
+          ip -details -statistics link show vcan3
 
       - name: Checkout code
         uses: actions/checkout@v4
@@ -52,4 +52,4 @@ jobs:
           pytest --cov=open3e tests/integration
 
           echo "can interface stats"
-          ip -details -statistics link show vcan0
+          ip -details -statistics link show vcan3

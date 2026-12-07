@@ -15,6 +15,7 @@
 """
 import signal
 import argparse
+import sys
 import time
 import json
 import queue
@@ -23,7 +24,12 @@ from udsoncan.exceptions import *
 from os import path
 
 import open3e.Open3Eclass
+import open3e.Open3EbusGuard
+from open3e.Open3EbusGuard import BusGuardBlocked
 from open3e.system.SystemInformation import *
+
+LISTEN_OBSERVE_S = 2      # listener mode: watch the bus before the first request, refer to Open3EbusGuard.py
+GUARD_STATUS_S = 60       # listener mode: publish the status of the bus guard at least this often
 
 def handle_exit(sig, frame):
     raise(SystemExit)
@@ -144,6 +150,16 @@ def main():
             dicEcus[addr] = ecu
             dicDevAddrs[f"0x{addr:03x}"] = addr
 
+    # bus guard ~~~~~~~~~~~~~~~~~~~~~~~
+    def get_guard():
+        # the bus guard of the CAN interface, None with DoIP or if switched off
+        if(args.doip is not None) or (args.busguard == 'off'):
+            return None
+        return open3e.Open3EbusGuard.get_guard(args.can)
+
+    def report_hold(e:BusGuardBlocked):
+        print(str(e), file=sys.stderr)
+
 
     # listen events ~~~~~~~~~~~~~~~~~~~~~~~
     def on_connect(client, userdata, flags, reason_code, properties):
@@ -203,7 +219,35 @@ def main():
                         didstr += str(addr)+'.'+str(did)
                 return eval_complex_list(didstr)
 
-            cmnds = ['read','read-json','read-raw','read-pure','read-all','read-all-json','write','write-raw','write-sid77','write-raw-sid77', 'system']
+            cmnds = ['read','read-json','read-raw','read-pure','read-all','read-all-json','write','write-raw','write-sid77','write-raw-sid77', 'system', 'busguard-release']
+            guard = get_guard()
+            guard_published = {"state": None, "at": 0.0}
+
+            def publish_guard_status(force=False):
+                # retained status of the bus guard on <topic>/busguard: on change and every 60 s,
+                # so the counters can be followed while the bus is free as well
+                if guard is None:
+                    return
+                st = guard.status()
+                now = time.time()
+                if (not force) and st["state"] == guard_published["state"] and \
+                   now - guard_published["at"] < GUARD_STATUS_S:
+                    return
+                if st["state"] != guard_published["state"] and guard_published["state"] is not None:
+                    print(open3e.Open3EbusGuard.describe(st) if st["state"] == "hold" else "Bus guard: bus is free again, continuing")
+                guard_published["state"] = st["state"]
+                guard_published["at"] = now
+                mqtt_client.publish(mqttTopic + "/busguard", json.dumps(st), qos=0, retain=True)
+
+            if guard is not None:
+                print(f"Bus guard: watching {args.can} for {LISTEN_OBSERVE_S} s before sending...")
+                st = guard.observe(LISTEN_OBSERVE_S)
+                if st["state"] == "hold":
+                    print(open3e.Open3EbusGuard.describe(st))
+                guard_published["state"] = st["state"]
+                guard_published["at"] = time.time()
+                mqtt_client.publish(mqttTopic + "/busguard", json.dumps(st), qos=0, retain=True)
+
             if(readdids != None):
                 jobs =  eval_complex_list(readdids)  # hier kommt schon [ecu,did,sub] 
                 next_read_time = time.time()
@@ -213,95 +257,114 @@ def main():
                     cd = cmnd_queue.get_nowait()
                 except queue.Empty:
                     cd = None
+                publish_guard_status()
                 if cd is not None:
+                    try:
+                        if not cd['mode'] in cmnds:
+                            print('bad mode value = ' + str(cd['mode']) + '\nSupported commands are: ' + json.dumps(cmnds)[1:-1])
 
-                    if not cd['mode'] in cmnds:
-                        print('bad mode value = ' + str(cd['mode']) + '\nSupported commands are: ' + json.dumps(cmnds)[1:-1])
+                        elif cd['mode'] in ['read','read-json','read-raw']:
+                            dids = get_dids(cd)
+                            for did in dids:
+                                addr = did[0]
+                                ensure_ecu(addr) 
+                                didsub = did[1:]
+                                readbydid(addr, didsub[0], json=(cd['mode']=='read-json'), raw=(cd['mode']=='read-raw'), sub=didsub[1])
+                                time.sleep(0.01)            # 10 ms delay before next request
 
-                    elif cd['mode'] in ['read','read-json','read-raw']:
-                        dids = get_dids(cd)
-                        for did in dids:
-                            addr = did[0]
-                            ensure_ecu(addr) 
-                            didsub = did[1:]
-                            readbydid(addr, didsub[0], json=(cd['mode']=='read-json'), raw=(cd['mode']=='read-raw'), sub=didsub[1])
-                            time.sleep(0.01)            # 10 ms delay before next request
+                        elif cd['mode'] == 'read-pure':
+                            dids = get_dids(cd)
+                            for did in dids:
+                                addr = did[0]
+                                ensure_ecu(addr) 
+                                readpure(addr, getint(did[1]))
+                                time.sleep(0.01)            # 10 ms delay before next request
 
-                    elif cd['mode'] == 'read-pure':
-                        dids = get_dids(cd)
-                        for did in dids:
-                            addr = did[0]
-                            ensure_ecu(addr) 
-                            readpure(addr, getint(did[1]))
-                            time.sleep(0.01)            # 10 ms delay before next request
+                        elif cd['mode'] in ['read-all','read-all-json']:
+                            addr = getaddr(cd)
+                            if(args.verbose == True):
+                                print(f"reading {hex(addr)}, {dicEcus[addr].numdps} datapoints, please be patient...")
+                            lst = dicEcus[addr].readAll(args.raw)
+                            for itm in lst:
+                                showread(addr=addr, did=itm[0], value=itm[1], idstr=itm[2], fjson=(cd['mode']=='read-all-json'))
 
-                    elif cd['mode'] in ['read-all','read-all-json']:
-                        addr = getaddr(cd)
-                        if(args.verbose == True):
-                            print(f"reading {hex(addr)}, {dicEcus[addr].numdps} datapoints, please be patient...")
-                        lst = dicEcus[addr].readAll(args.raw)
-                        for itm in lst:
-                            showread(addr=addr, did=itm[0], value=itm[1], idstr=itm[2], fjson=(cd['mode']=='read-all-json'))
-
-                    elif cd['mode'] == 'write':
-                        for wd in cd['data']:
-                            if type(wd[1]) == str:
-                                try:
-                                    didVal = json.loads(wd[1])    # value: if string try to parse as json
-                                except Exception:
-                                    didVal = wd[1]  # value could not be parsed as json, keep string value. This is the case for e.g. time values as "11:30"
-                            else:
-                                didVal = wd[1]  # value: if mqtt payload already parsed
-                            didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
-                            ensure_ecu(didKey[0])
-                            dicEcus[didKey[0]].writeByDid(didKey[1], didVal, raw=False, sub=didKey[2]) 
-                            time.sleep(0.1)
+                        elif cd['mode'] == 'write':
+                            for wd in cd['data']:
+                                if type(wd[1]) == str:
+                                    try:
+                                        didVal = json.loads(wd[1])    # value: if string try to parse as json
+                                    except Exception:
+                                        didVal = wd[1]  # value could not be parsed as json, keep string value. This is the case for e.g. time values as "11:30"
+                                else:
+                                    didVal = wd[1]  # value: if mqtt payload already parsed
+                                didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
+                                ensure_ecu(didKey[0])
+                                dicEcus[didKey[0]].writeByDid(didKey[1], didVal, raw=False, sub=didKey[2]) 
+                                time.sleep(0.1)
                         
-                    elif cd['mode'] == 'write-raw':
-                        for wd in cd['data']:
-                            didVal = str(wd[1]).replace('0x','')    # val is submitted as hex string
-                            didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
-                            ensure_ecu(didKey[0])
-                            dicEcus[didKey[0]].writeByDid(didKey[1], didVal, raw=True, sub=didKey[2]) 
-                            time.sleep(0.1)
+                        elif cd['mode'] == 'write-raw':
+                            for wd in cd['data']:
+                                didVal = str(wd[1]).replace('0x','')    # val is submitted as hex string
+                                didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
+                                ensure_ecu(didKey[0])
+                                dicEcus[didKey[0]].writeByDid(didKey[1], didVal, raw=True, sub=didKey[2]) 
+                                time.sleep(0.1)
                             
-                    elif cd['mode'] == 'write-sid77':
-                        for wd in cd['data']:
-                            if type(wd[1]) == str:
+                        elif cd['mode'] == 'write-sid77':
+                            for wd in cd['data']:
+                                if type(wd[1]) == str:
+                                    try:
+                                        didVal = json.loads(wd[1])    # value: if string try to parse as json
+                                    except Exception:
+                                        didVal = wd[1]  # value could not be parsed as json, keep string value. This is the case for e.g. time values as "11:30"
+                                else:
+                                    didVal = wd[1]  # value: if mqtt payload already parsed
+                                didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
+                                addr = didKey[0]
+                                ensure_ecu(addr)
+                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
                                 try:
-                                    didVal = json.loads(wd[1])    # value: if string try to parse as json
-                                except Exception:
-                                    didVal = wd[1]  # value could not be parsed as json, keep string value. This is the case for e.g. time values as "11:30"
-                            else:
-                                didVal = wd[1]  # value: if mqtt payload already parsed
-                            didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
-                            addr = didKey[0]
-                            ensure_ecu(addr)
-                            ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
-                            ecu77.writeByDid(didKey[1], didVal, raw=False, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
-                            ecu77.close() 
-                            time.sleep(0.1)
+                                    ecu77.writeByDid(didKey[1], didVal, raw=False, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
+                                finally:
+                                    ecu77.close()
+                                time.sleep(0.1)
                         
-                    elif cd['mode'] == 'write-raw-sid77':
-                        for wd in cd['data']:
-                            didVal = str(wd[1]).replace('0x','')    # val is submitted as hex string
-                            didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
-                            addr = didKey[0]
-                            ensure_ecu(addr)
-                            ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
-                            ecu77.writeByDid(didKey[1], didVal, raw=True, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
-                            ecu77.close()
-                            time.sleep(0.1)
+                        elif cd['mode'] == 'write-raw-sid77':
+                            for wd in cd['data']:
+                                didVal = str(wd[1]).replace('0x','')    # val is submitted as hex string
+                                didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
+                                addr = didKey[0]
+                                ensure_ecu(addr)
+                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
+                                try:
+                                    ecu77.writeByDid(didKey[1], didVal, raw=True, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
+                                finally:
+                                    ecu77.close()
+                                time.sleep(0.1)
 
-                    elif cd['mode'] == 'system':
-                        SystemInformation.publish(
-                            mqtt_client=mqtt_client,
-                            mqtt_topic=mqttTopic,
-                            ecus=dicEcus,
-                            get_mqtt_topic_callback=get_mqtt_topic,
-                            verbose=args.verbose
-                        )
-                        time.sleep(0.1)
+                        elif cd['mode'] == 'busguard-release':
+                            if guard is not None:
+                                guard.release()
+                                print("Bus guard: hold released by command")
+                                publish_guard_status(force=True)
+
+                        elif cd['mode'] == 'system':
+                            SystemInformation.publish(
+                                mqtt_client=mqtt_client,
+                                mqtt_topic=mqttTopic,
+                                ecus=dicEcus,
+                                get_mqtt_topic_callback=get_mqtt_topic,
+                                verbose=args.verbose
+                            )
+                            time.sleep(0.1)
+                    except BusGuardBlocked as e:
+                        # nothing was sent. Commands are not deferred, a write ten minutes later would be a surprise.
+                        # Cyclic reads are just dropped, the status on <topic>/busguard tells why.
+                        if not cd.get('cyclic', False):
+                            print(f"command not executed: {e}")
+                            mqtt_client.publish(mqttTopic + "/ERR", f"command not executed: {e}")
+                        publish_guard_status()
+
                 else:
                     if (readdids != None):
                         if (next_read_time > 0) and (time.time() > next_read_time):
@@ -310,11 +373,12 @@ def main():
                                 read_mode = 'read-json'
                             else:
                                 read_mode = 'read'
-                            for ecudidsub in jobs:
-                                did = ecudidsub[1]
-                                if(ecudidsub[2] is not None):
-                                    did = f"{ecudidsub[1]}.{ecudidsub[2]}"
-                                cmnd_queue.put({'mode':read_mode,'addr': ecudidsub[0],'data': [did]})
+                            if (guard is None) or (not guard.blocked()):    # skip the cycle while the bus guard holds
+                                for ecudidsub in jobs:
+                                    did = ecudidsub[1]
+                                    if(ecudidsub[2] is not None):
+                                        did = f"{ecudidsub[1]}.{ecudidsub[2]}"
+                                    cmnd_queue.put({'mode':read_mode,'addr': ecudidsub[0],'data': [did], 'cyclic': True})
                             if(timestep != None):
                                 next_read_time = next_read_time + int(timestep)
                             else:
@@ -339,7 +403,7 @@ def main():
         value,idstr =  dicEcus[addr].readPure(did)
         showread(addr, did, value, idstr, json, msglvl)    
 
-
+    jsonout = []  # read results of the current pass, for --jsonout
     def showread(addr, did, value, idstr, fjson=None, msglvl=0):   
         """
         :param msglvl: bcd: 1=didnr, 2=didname, 4=ecuaddr
@@ -368,7 +432,9 @@ def main():
             if(args.verbose == True):
                 print (dev_of_addr(addr), did, idstr, json.dumps(value))
         else:
-            if(args.verbose == True):
+            if(args.jsonout):
+                jsonout.append({"ecu": dev_of_addr(addr), "did": did, "id": idstr, "value": value})
+            elif(args.verbose == True):
                 print (dev_of_addr(addr), did, idstr, json.dumps(value))
             else:
                 mlst = []
@@ -441,7 +507,12 @@ def main():
     parser.add_argument("-muser", "--mqttuser", type=str, help="mqtt username:password")
     parser.add_argument("-mcid", "--mqttclientid", type=str, help="mqtt client id of open3e")
     parser.add_argument("-j", "--json", action='store_true', help="send JSON structure")
+    parser.add_argument("-J", "--jsonout", action='store_true', help="print the results of each read pass as one JSON list to stdout")
     parser.add_argument("-v", "--verbose", action='store_true', help="verbose info")
+    parser.add_argument("--busguard", choices=['on','off'], default='on', help="bus guard: stop sending while another tester programs a control unit (CAN only, default: on)")
+    parser.add_argument("--guard-hold", type=float, metavar="MIN", help=f"bus guard: minutes without sending after the last critical frame (default: {open3e.Open3EbusGuard.HOLD_S // 60})")
+    parser.add_argument("--guard-dir", type=str, metavar="DIR", help="bus guard: directory of the status file shared between open3e processes (default: $OPEN3E_BUSGUARD_DIR or /tmp)")
+    parser.add_argument("--guard-release", action='store_true', help="bus guard: end a running hold, e.g. when commissioning is finished")
     args = parser.parse_args()
 
 
@@ -450,6 +521,16 @@ def main():
 
     if(args.ecuaddr != None):
         deftx = getint(args.ecuaddr)
+
+    # bus guard ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    open3e.Open3EbusGuard.configure(enabled=(args.busguard == 'on'),
+                                    hold=(args.guard_hold * 60 if args.guard_hold is not None else None),
+                                    state_dir=args.guard_dir)
+    if args.guard_release and args.doip is None:
+        open3e.Open3EbusGuard.BusGuard(args.can, state_dir=args.guard_dir).release()
+        print(f"Bus guard: hold on {args.can} released")
+        if (args.listen is None) and (args.read is None) and (args.write is None) and (not args.scanall):
+            return
 
     # list of ECUs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if(args.config != None):
@@ -473,7 +554,7 @@ def main():
             dicDevAddrs[device] = addrtx
     else:
         if(args.config is not None):
-            print(f"Configuration file {args.config} not found, continuing with generic DID list, ECU {hex(deftx)}")
+            print(f"Configuration file {args.config} not found, continuing with generic DID list, ECU {hex(deftx)}", file=sys.stderr)
         # only default device
         ecu = open3e.Open3Eclass.O3Eclass(ecutx=deftx, doip=args.doip, can=args.can, dev=args.dev)
         dicEcus[deftx] = ecu
@@ -508,6 +589,7 @@ def main():
         
 
     # do what has to be done  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    exit_code = 0
     try:
         # listener mode
         if(args.listen != None):
@@ -519,11 +601,26 @@ def main():
             #mlvl = 0  # only val 
             mlvl = 5 if(args.verbose) else 0
             if(len(jobs) > 1): mlvl |= 1  # show did nr
+            held = False
             while(True):
-                for ecudidsub in jobs:
-                    ensure_ecu(ecudidsub[0])
-                    readbydid(addr=ecudidsub[0], did=ecudidsub[1], raw=args.raw, msglvl=mlvl, sub=ecudidsub[2])
-                    time.sleep(0.02)
+                try:
+                    for ecudidsub in jobs:
+                        ensure_ecu(ecudidsub[0])
+                        readbydid(addr=ecudidsub[0], did=ecudidsub[1], raw=args.raw, msglvl=mlvl, sub=ecudidsub[2])
+                        time.sleep(0.02)
+                    if(args.jsonout):
+                        print(json.dumps(jsonout), flush=True)
+                        jsonout.clear()
+                    if held:
+                        held = False
+                        print("Bus guard: bus is free again, continuing", file=sys.stderr)
+                except BusGuardBlocked as e:
+                    jsonout.clear()     # drop the incomplete pass
+                    if(args.timestep == None):
+                        raise
+                    if not held:        # report once, skip cycles until the hold ends
+                        held = True
+                        report_hold(e)
                 if(args.timestep != None):
                     time.sleep(float(args.timestep))
                 else:
@@ -606,6 +703,10 @@ def main():
                 for itm in lst:
                     showread(addr=addr, did=itm[0], value=itm[1], idstr=itm[2], msglvl=msglvl)
 
+    except BusGuardBlocked as e:
+        # nothing was sent: another tester is programming a control unit
+        report_hold(e)
+        exit_code = 2
     except (KeyboardInterrupt, SystemExit):
         # <CTRL>-C, SIGINT or SIGTERM to stop
         # Use <kill -s SIGINT pid> to send SIGINT
@@ -615,7 +716,7 @@ def main():
     # close all connections before exit
     for ecu in dicEcus.values():
         if(args.verbose):
-            print(f"closing {hex(ecu.tx)} - bye!")
+            print(f"closing {hex(ecu.tx)} - bye!", file=sys.stderr)
         ecu.close()
 
     if(mqtt_client != None):
@@ -623,6 +724,9 @@ def main():
             print("closing MQTT client")
         mqtt_client.publish(mqttTopic + "/LWT" , "offline", qos=0,  retain=True)  #TODO clean way?
         mqtt_client.disconnect()
+
+    if exit_code != 0:
+        sys.exit(exit_code)
 
 
 if __name__ == "__main__":
