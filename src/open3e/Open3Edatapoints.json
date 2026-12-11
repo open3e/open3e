@@ -39999,70 +39999,462 @@
     }
   },
   "1439": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleMonday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1440": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleTuesday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1441": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleWednesday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1442": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleThursday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1443": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleFriday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1444": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleSaturday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
     }
   },
   "1445": {
-    "codec": "RawCodec",
+    "codec": "O3EList",
     "len": 41,
     "id": "NoiseReductionTimeScheduleSunday",
     "args": {
+      "subTypes": [
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Count",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EComplexType",
+          "len": 5,
+          "id": "Schedules",
+          "args": {
+            "subTypes": [
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Start",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EStime",
+                "len": 2,
+                "id": "Stop",
+                "args": {
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              },
+              {
+                "codec": "O3EByteVal",
+                "len": 1,
+                "id": "Level",
+                "args": {
+                  "unit": "",
+                  "desc": "",
+                  "info": "",
+                  "acc": ""
+                }
+              }
+            ],
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
       "acc": "rw"
@@ -103938,13 +104330,57 @@
     }
   },
   "2540": {
-    "codec": "RawCodec",
+    "codec": "O3EComplexType",
     "len": 6,
     "id": "NoiseReductionSettings",
     "args": {
+      "subTypes": [
+        {
+          "codec": "RawCodec",
+          "len": 1,
+          "id": "Unknown_0",
+          "args": {
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Enabled",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "RawCodec",
+          "len": 3,
+          "id": "Unknown_2_4",
+          "args": {
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "Level",
+          "args": {
+            "unit": "",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
       "desc": "",
       "info": "",
-      "acc": "ro"
+      "acc": "rw"
     }
   },
   "2541": {
@@ -115555,5 +115991,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261128"
+  "Version": "20261211"
 }
