@@ -87,6 +87,29 @@ def test_list_codec_empty():
 
     assert encoded_output == bytes(len(codec))
 
+# Real values from discussion #216 (Vitocal 250-A): off, slightly reduced, maximum
+@pytest.mark.parametrize("raw_hex, enabled, level", [
+    ("010000000000", 0, 0),
+    ("010100000001", 1, 1),
+    ("010100000002", 1, 2),
+])
+def test_noise_reduction_settings(raw_hex, enabled, level):
+    codec = dataIdentifiers["dids"][2540]
+    assert codec.acc == "rw"
+    decoded = codec.decode(bytes.fromhex(raw_hex))
+    assert decoded["Enabled"] == enabled
+    assert decoded["Level"] == level
+    assert codec.encode(decoded) == bytes.fromhex(raw_hex)
+
+def test_noise_reduction_time_schedule():
+    # Friday all day at maximum reduction, real value from discussion #216
+    raw_input = bytes.fromhex("010000180002" + "00" * 35)
+    for did in range(1439, 1446):
+        codec = dataIdentifiers["dids"][did]
+        decoded = codec.decode(raw_input)
+        assert decoded == {"Count": 1, "Schedules": [{"Start": "00:00", "Stop": "24:00", "Level": 2}]}
+        assert codec.encode(decoded) == raw_input
+
 def test_time_codec():
     codec = O3EStime(2, "Start")
     decoded_input = "17:00"

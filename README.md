@@ -424,6 +424,10 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.8.2 (2026-12-11)
+* DID 2540 `NoiseReductionSettings` is decoded (`Enabled`, `Level`: 1 slightly reduced, 2 maximum) and writable, so noise reduction can be switched on and off like in the app. Thanks to bu-na, guschc and Steph-74, refer to discussion #216
+* DIDs 1439-1445 `NoiseReductionTimeSchedule<Day>` are decoded as time schedules (`Start`, `Stop`, `Level`)
+
 ### 0.8.1 (2026-12-07)
 * `open3e --help` shows the git commit again instead of `(unknown)`: a build hook in `setup.py` writes it, as current setuptools_scm no longer does with a fixed version
 
