@@ -110,6 +110,26 @@ def test_noise_reduction_time_schedule():
         assert decoded == {"Count": 1, "Schedules": [{"Start": "00:00", "Stop": "24:00", "Level": 2}]}
         assert codec.encode(decoded) == raw_input
 
+# Real values: compressor running (discussion #54, DID 2569 CompressorSpeedRps was 22.1) and
+# statistics reset (discussion #271)
+@pytest.mark.parametrize("raw_hex, expected", [
+    ("2e05660978065901000090010000", {"RpsMin": 22.1, "RpsMax": 40.1, "RpsAvg": 27.6, "starts": 345, "hours": 400}),
+    ("0000000000003100000010000000", {"RpsMin": 0, "RpsMax": 0, "RpsAvg": 0, "starts": 49, "hours": 16}),
+])
+def test_compressor_statistics(raw_hex, expected):
+    codec = dataIdentifiers["dids"][2369]
+    decoded = codec.decode(bytes.fromhex(raw_hex))
+    assert decoded == expected
+    assert codec.encode(decoded) == bytes.fromhex(raw_hex)
+
+def test_electric_heater_statistics():
+    # Real value from discussion #54
+    raw_input = bytes.fromhex("0048321a00000000000000")
+    codec = dataIdentifiers["dids"][2370]
+    decoded = codec.decode(raw_input)
+    assert decoded == {"Unknown1": "004832", "starts": 26, "hours": 0}
+    assert codec.encode(decoded) == raw_input
+
 def test_time_codec():
     codec = O3EStime(2, "Start")
     decoded_input = "17:00"

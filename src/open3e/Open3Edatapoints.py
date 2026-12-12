@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261211",
+    "Version": "20261212",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -1143,8 +1143,8 @@ dataIdentifiers = {
         2353 : O3EComplexType(4, "TargetDemandHeatProducer", [O3EByteVal(1, "StateHeating"), O3EInt16(2, "FlowTemperature", signed=True, unit="°C"), O3EByteVal(1, "Modulation", unit="%")], acc="ro"),
         2355 : O3EComplexType(4, "MinimumVentilationSupplyAirTemperature", [O3EInt16(2, "Sensor1", scale=10), O3EInt16(2, "Sensor2", scale=10)], acc="ro"),
         2356 : O3EInt8(1, "CurrentSystemHeatingCoolingLevel", scale=1.0, acc="ro"),
-        2369 : O3EComplexType(14, "HeatPumpCompressorStatistical", [RawCodec(6, "Unknown1"), O3EInt16(2, "starts", scale=1, desc="Number of starts"), RawCodec(2, "Unknown2"), O3EInt16(2, "hours", scale=1, unit="h", desc="Operating hours"), RawCodec(2, "Unknown3")], desc="Statistics for heat pump compressor starts", acc="ro"),
-        2370 : O3EComplexType(11, "AdditionalElectricHeaterStatistical", [RawCodec(3, "Unknown1"), O3EInt16(2, "starts", scale=1, desc="Number of starts"), RawCodec(2, "Unknown2"), O3EInt16(2, "hours", scale=1, unit="h", desc="Operating hours"), RawCodec(2, "Unknown3")], acc="ro"),
+        2369 : O3EComplexType(14, "HeatPumpCompressorStatistical", [O3EInt16(2, "RpsMin", scale=60, decimals=2, unit="rps", desc="Minimum speed since compressor start"), O3EInt16(2, "RpsMax", scale=60, decimals=2, unit="rps", desc="Maximum speed since compressor start"), O3EInt16(2, "RpsAvg", scale=60, decimals=2, unit="rps", desc="Average speed since compressor start"), O3EInt32(4, "starts", scale=1, desc="Number of starts"), O3EInt32(4, "hours", scale=1, unit="h", desc="Operating hours")], desc="Statistics for heat pump compressor starts", acc="ro"),
+        2370 : O3EComplexType(11, "AdditionalElectricHeaterStatistical", [RawCodec(3, "Unknown1"), O3EInt32(4, "starts", scale=1, desc="Number of starts"), O3EInt32(4, "hours", scale=1, unit="h", desc="Operating hours")], acc="ro"),
         2371 : O3EComplexType(2, "VentilationControlMode", [O3EByteVal(1, "Mode"), RawCodec(1, "Unknown")], acc="ro"),
         2372 : O3EComplexType(2, "VentilationControllerOperationState", [RawCodec(1, "Unknown1"), RawCodec(1, "Unknown2")], acc="rw"),
         2373 : RawCodec(2, "VentilationAirVolumeFlowBalancingOffset", acc="rw"),
