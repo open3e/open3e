@@ -104344,7 +104344,7 @@
           "id": "Enabled",
           "args": {
             "unit": "",
-            "desc": "0: off, 1: on",
+            "desc": "Time program 0: off, 1: on",
             "info": "",
             "acc": ""
           }
@@ -104365,7 +104365,7 @@
           "id": "Level",
           "args": {
             "unit": "",
-            "desc": "0: off, 1: slightly reduced, 2: maximum",
+            "desc": "Level of the active time phase, set by the device. 0: none, 1: slightly reduced, 2: maximum",
             "info": "",
             "acc": ""
           }

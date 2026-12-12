@@ -12521,9 +12521,9 @@
 |**2539**|**AlternatingCurrentEnergyStatistic**|RawCodec|40||ro||
 |**2540**|**NoiseReductionSettings**|*O3EComplexType*|6||**rw**||
 | |- [Release](## "0: mode disabled, 1: time program set by operator, 2: time program set by installer only")|O3EByteVal|1||||
-| |- [Enabled](## "0: off, 1: on")|O3EByteVal|1||||
+| |- [Enabled](## "Time program 0: off, 1: on")|O3EByteVal|1||||
 | |- Unknown_2_4|RawCodec|3||||
-| |- [Level](## "0: off, 1: slightly reduced, 2: maximum")|O3EByteVal|1||||
+| |- [Level](## "Level of the active time phase, set by the device. 0: none, 1: slightly reduced, 2: maximum")|O3EByteVal|1||||
 |**2541**|**SupplyAirVolumeFlowConfigurationLimit**|*O3EComplexType*|4||ro||
 | |- Minimum|O3EInt16|2||||
 | |- Maximum|O3EInt16|2||||
