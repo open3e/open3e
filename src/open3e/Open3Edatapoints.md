@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261211
+- Version of general data points: 20261212
 - Version of variant data points: 20261127
 
 ### Remarks
@@ -704,11 +704,11 @@
 | |- [PowerState](## "{0: Off, 1: On, 2: Out of range, 255: Not available}")|O3EEnum|1||||
 | |- ErrorState|O3EByteVal|1||||
 |**2369**|[**HeatPumpCompressorStatistical**](## "Statistics for heat pump compressor starts")|*O3EComplexType*|14||ro||
-| |- Unknown1|RawCodec|6||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [RpsMin](## "Minimum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsMax](## "Maximum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsAvg](## "Average speed since compressor start")|O3EInt16|2|rps|||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2486**|[**CurrentElectricalPowerConsumptionRefrigerantCircuit**](## "Actual electrical power consumption of the refrigeration circuit")|O3EInt32|4|W|ro||
 |**2487**|[**CurrentElectricalPowerConsumptionElectricHeater**](## "Actual electrical power consumption of the auxiliary heater")|O3EInt32|4|W|ro||
 |**2488**|[**CurrentElectricalPowerConsumptionSystem**](## "Actual total electrical power consumption of the system")|O3EInt32|4|W|ro||
@@ -12003,17 +12003,15 @@
 | |- Sensor2|O3EInt16|2||||
 |**2356**|**CurrentSystemHeatingCoolingLevel**|O3EInt8|1||ro||
 |**2369**|[**HeatPumpCompressorStatistical**](## "Statistics for heat pump compressor starts")|*O3EComplexType*|14||ro||
-| |- Unknown1|RawCodec|6||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [RpsMin](## "Minimum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsMax](## "Maximum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsAvg](## "Average speed since compressor start")|O3EInt16|2|rps|||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2370**|**AdditionalElectricHeaterStatistical**|*O3EComplexType*|11||ro||
 | |- Unknown1|RawCodec|3||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2371**|**VentilationControlMode**|*O3EComplexType*|2||ro||
 | |- Mode|O3EByteVal|1||||
 | |- Unknown|RawCodec|1||||

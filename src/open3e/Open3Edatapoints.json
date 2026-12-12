@@ -97630,11 +97630,15 @@
     "args": {
       "subTypes": [
         {
-          "codec": "RawCodec",
-          "len": 6,
-          "id": "Unknown1",
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "RpsMin",
           "args": {
-            "desc": "",
+            "scale": 60,
+            "signed": false,
+            "decimals": 2,
+            "unit": "rps",
+            "desc": "Minimum speed since compressor start",
             "info": "",
             "acc": ""
           }
@@ -97642,6 +97646,34 @@
         {
           "codec": "O3EInt16",
           "len": 2,
+          "id": "RpsMax",
+          "args": {
+            "scale": 60,
+            "signed": false,
+            "decimals": 2,
+            "unit": "rps",
+            "desc": "Maximum speed since compressor start",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "RpsAvg",
+          "args": {
+            "scale": 60,
+            "signed": false,
+            "decimals": 2,
+            "unit": "rps",
+            "desc": "Average speed since compressor start",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt32",
+          "len": 4,
           "id": "starts",
           "args": {
             "scale": 1,
@@ -97654,18 +97686,8 @@
           }
         },
         {
-          "codec": "RawCodec",
-          "len": 2,
-          "id": "Unknown2",
-          "args": {
-            "desc": "",
-            "info": "",
-            "acc": ""
-          }
-        },
-        {
-          "codec": "O3EInt16",
-          "len": 2,
+          "codec": "O3EInt32",
+          "len": 4,
           "id": "hours",
           "args": {
             "scale": 1,
@@ -97673,16 +97695,6 @@
             "decimals": 0,
             "unit": "h",
             "desc": "Operating hours",
-            "info": "",
-            "acc": ""
-          }
-        },
-        {
-          "codec": "RawCodec",
-          "len": 2,
-          "id": "Unknown3",
-          "args": {
-            "desc": "",
             "info": "",
             "acc": ""
           }
@@ -97710,8 +97722,8 @@
           }
         },
         {
-          "codec": "O3EInt16",
-          "len": 2,
+          "codec": "O3EInt32",
+          "len": 4,
           "id": "starts",
           "args": {
             "scale": 1,
@@ -97724,18 +97736,8 @@
           }
         },
         {
-          "codec": "RawCodec",
-          "len": 2,
-          "id": "Unknown2",
-          "args": {
-            "desc": "",
-            "info": "",
-            "acc": ""
-          }
-        },
-        {
-          "codec": "O3EInt16",
-          "len": 2,
+          "codec": "O3EInt32",
+          "len": 4,
           "id": "hours",
           "args": {
             "scale": 1,
@@ -97743,16 +97745,6 @@
             "decimals": 0,
             "unit": "h",
             "desc": "Operating hours",
-            "info": "",
-            "acc": ""
-          }
-        },
-        {
-          "codec": "RawCodec",
-          "len": 2,
-          "id": "Unknown3",
-          "args": {
-            "desc": "",
             "info": "",
             "acc": ""
           }
@@ -115991,5 +115983,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261211"
+  "Version": "20261212"
 }
