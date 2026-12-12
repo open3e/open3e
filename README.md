@@ -424,6 +424,12 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.8.2 (2026-12-12)
+* DID 2540 `NoiseReductionSettings` is decoded and writable, so noise reduction can be switched on and off like in the app. `Release` is the installer parameter 2540.0 (0 mode disabled, 1 operator, 2 installer only), so writing 1 unlocks the mode. `Enabled` switches the time program on and off. `Level` shows the level of the active time phase (0 none, 1 slightly reduced, 2 maximum) and is set by the device. Always write all fields: writing only `Enabled` had no effect on one device, without an error. Thanks to bu-na, guschc and Steph-74, refer to discussion #216
+* DIDs 1439-1445 `NoiseReductionTimeSchedule<Day>` are decoded as time schedules (`Start`, `Stop`, `Level`)
+* DID 2369 `HeatPumpCompressorStatistical`: minimum, maximum and average compressor speed since the last start are decoded (`RpsMin`, `RpsMax`, `RpsAvg`). Thanks to bu-na, refer to discussion #216
+* DIDs 2369 and 2370: `starts` and `hours` are 32 bit values now, the fields `Unknown2` and `Unknown3` are gone (2369: also `Unknown1`)
+
 ### 0.8.1 (2026-12-07)
 * `open3e --help` shows the git commit again instead of `(unknown)`: a build hook in `setup.py` writes it, as current setuptools_scm no longer does with a fixed version
 

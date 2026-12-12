@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261128",
+    "Version": "20261212",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -497,13 +497,13 @@ dataIdentifiers = {
         1434 : RawCodec(1, "ResetFuelCellStatistics", acc="ro"),
         1435 : O3EComplexType(9, "FluelCellFlowTemperatueSensor", [O3EInt16(2, "Actual", signed=True), O3EInt16(2, "Minimum", signed=True), O3EInt16(2, "Maximum", signed=True), O3EInt16(2, "Average", signed=True), O3EByteVal(1, "Error")], acc="ro"),
         1436 : O3EComplexType(9, "FuelCellReturnTemperatureSensor", [O3EInt16(2, "Actual", signed=True), O3EInt16(2, "Minimum", signed=True), O3EInt16(2, "Maximum", signed=True), O3EInt16(2, "Average", signed=True), O3EByteVal(1, "Error")], acc="ro"),
-        1439 : RawCodec(41, "NoiseReductionTimeScheduleMonday", acc="rw"),
-        1440 : RawCodec(41, "NoiseReductionTimeScheduleTuesday", acc="rw"),
-        1441 : RawCodec(41, "NoiseReductionTimeScheduleWednesday", acc="rw"),
-        1442 : RawCodec(41, "NoiseReductionTimeScheduleThursday", acc="rw"),
-        1443 : RawCodec(41, "NoiseReductionTimeScheduleFriday", acc="rw"),
-        1444 : RawCodec(41, "NoiseReductionTimeScheduleSaturday", acc="rw"),
-        1445 : RawCodec(41, "NoiseReductionTimeScheduleSunday", acc="rw"),
+        1439 : O3EList(41, "NoiseReductionTimeScheduleMonday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1440 : O3EList(41, "NoiseReductionTimeScheduleTuesday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1441 : O3EList(41, "NoiseReductionTimeScheduleWednesday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1442 : O3EList(41, "NoiseReductionTimeScheduleThursday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1443 : O3EList(41, "NoiseReductionTimeScheduleFriday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1444 : O3EList(41, "NoiseReductionTimeScheduleSaturday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
+        1445 : O3EList(41, "NoiseReductionTimeScheduleSunday", [O3EByteVal(1, "Count"), O3EComplexType(5, "Schedules", [O3EStime(2, "Start"), O3EStime(2, "Stop"), O3EByteVal(1, "Level")])], acc="rw"),
         1451 : RawCodec(4, "ApplicationChecksum", acc="ro"),
         1467 : RawCodec(2, "SafetyRelevantRemoteUnlock", acc="ro"),
         1468 : RawCodec(9, "FuelCellGasPressure", acc="ro"),
@@ -1143,8 +1143,8 @@ dataIdentifiers = {
         2353 : O3EComplexType(4, "TargetDemandHeatProducer", [O3EByteVal(1, "StateHeating"), O3EInt16(2, "FlowTemperature", signed=True, unit="°C"), O3EByteVal(1, "Modulation", unit="%")], acc="ro"),
         2355 : O3EComplexType(4, "MinimumVentilationSupplyAirTemperature", [O3EInt16(2, "Sensor1", scale=10), O3EInt16(2, "Sensor2", scale=10)], acc="ro"),
         2356 : O3EInt8(1, "CurrentSystemHeatingCoolingLevel", scale=1.0, acc="ro"),
-        2369 : O3EComplexType(14, "HeatPumpCompressorStatistical", [RawCodec(6, "Unknown1"), O3EInt16(2, "starts", scale=1, desc="Number of starts"), RawCodec(2, "Unknown2"), O3EInt16(2, "hours", scale=1, unit="h", desc="Operating hours"), RawCodec(2, "Unknown3")], desc="Statistics for heat pump compressor starts", acc="ro"),
-        2370 : O3EComplexType(11, "AdditionalElectricHeaterStatistical", [RawCodec(3, "Unknown1"), O3EInt16(2, "starts", scale=1, desc="Number of starts"), RawCodec(2, "Unknown2"), O3EInt16(2, "hours", scale=1, unit="h", desc="Operating hours"), RawCodec(2, "Unknown3")], acc="ro"),
+        2369 : O3EComplexType(14, "HeatPumpCompressorStatistical", [O3EInt16(2, "RpsMin", scale=60, decimals=2, unit="rps", desc="Minimum speed since compressor start"), O3EInt16(2, "RpsMax", scale=60, decimals=2, unit="rps", desc="Maximum speed since compressor start"), O3EInt16(2, "RpsAvg", scale=60, decimals=2, unit="rps", desc="Average speed since compressor start"), O3EInt32(4, "starts", scale=1, desc="Number of starts"), O3EInt32(4, "hours", scale=1, unit="h", desc="Operating hours")], desc="Statistics for heat pump compressor starts", acc="ro"),
+        2370 : O3EComplexType(11, "AdditionalElectricHeaterStatistical", [RawCodec(3, "Unknown1"), O3EInt32(4, "starts", scale=1, desc="Number of starts"), O3EInt32(4, "hours", scale=1, unit="h", desc="Operating hours")], acc="ro"),
         2371 : O3EComplexType(2, "VentilationControlMode", [O3EByteVal(1, "Mode"), RawCodec(1, "Unknown")], acc="ro"),
         2372 : O3EComplexType(2, "VentilationControllerOperationState", [RawCodec(1, "Unknown1"), RawCodec(1, "Unknown2")], acc="rw"),
         2373 : RawCodec(2, "VentilationAirVolumeFlowBalancingOffset", acc="rw"),
@@ -1254,7 +1254,7 @@ dataIdentifiers = {
         2537 : O3EList(181, "BusTopologyMatrixNine", [O3EInt8(1, "Count", scale=1.0), O3EComplexType(36, "TopologyElement", [O3EByteVal(1, "NodeID"), O3EEnum(1, "BusType", "BusTypes"), O3EByteVal(1, "DeviceProperty"), O3EByteVal(1, "DeviceFunction"), O3ESoftVers(8, "SW-Version"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")])], acc="ro"),  # vg20260521 structure by analogy with DID 954/1286-1289 (identical size 181 bytes, BusTopologyMatrix naming)
         2538 : O3EList(181, "BusTopologyMatrixTen", [O3EInt8(1, "Count", scale=1.0), O3EComplexType(36, "TopologyElement", [O3EByteVal(1, "NodeID"), O3EEnum(1, "BusType", "BusTypes"), O3EByteVal(1, "DeviceProperty"), O3EByteVal(1, "DeviceFunction"), O3ESoftVers(8, "SW-Version"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")])], acc="ro"),  # vg20260521 structure by analogy with DID 954/1286-1289 (identical size 181 bytes, BusTopologyMatrix naming)
         2539 : RawCodec(40, "AlternatingCurrentEnergyStatistic", acc="ro"),
-        2540 : RawCodec(6, "NoiseReductionSettings", acc="ro"),
+        2540 : O3EComplexType(6, "NoiseReductionSettings", [O3EByteVal(1, "Release", desc="0: mode disabled, 1: time program set by operator, 2: time program set by installer only"), O3EByteVal(1, "Enabled", desc="Time program 0: off, 1: on"), RawCodec(3, "Unknown_2_4"), O3EByteVal(1, "Level", desc="Level of the active time phase, set by the device. 0: none, 1: slightly reduced, 2: maximum")], acc="rw"),
         2541 : O3EComplexType(4, "SupplyAirVolumeFlowConfigurationLimit", [O3EInt16(2, "Minimum", scale=1.0), O3EInt16(2, "Maximum", scale=1.0)], acc="ro"),
         2542 : O3EComplexType(4, "ExhaustAirVolumeFlowConfigurationLimit", [O3EInt16(2, "Minimum", scale=1.0), O3EInt16(2, "Maximum", scale=1.0)], acc="ro"),
         2543 : O3EComplexType(10, "SmartGridTemperatureOffsets", [O3EInt16(2, "SetpointIncreaseRoomTemperatureHeating"), O3EInt16(2, "SetpointDecreaseRoomTemperatureCooling"), O3EInt16(2, "SetpointIncreaseDHWTemperature"), O3EInt16(2, "SetpointIncreaseBufferTemperatureHeating"), O3EInt16(2, "SetpointDecreaseBufferTemperatureCooling")], acc="rw"),    #github #127 Unit K

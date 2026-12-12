@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261128
+- Version of general data points: 20261212
 - Version of variant data points: 20261127
 
 ### Remarks
@@ -704,11 +704,11 @@
 | |- [PowerState](## "{0: Off, 1: On, 2: Out of range, 255: Not available}")|O3EEnum|1||||
 | |- ErrorState|O3EByteVal|1||||
 |**2369**|[**HeatPumpCompressorStatistical**](## "Statistics for heat pump compressor starts")|*O3EComplexType*|14||ro||
-| |- Unknown1|RawCodec|6||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [RpsMin](## "Minimum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsMax](## "Maximum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsAvg](## "Average speed since compressor start")|O3EInt16|2|rps|||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2486**|[**CurrentElectricalPowerConsumptionRefrigerantCircuit**](## "Actual electrical power consumption of the refrigeration circuit")|O3EInt32|4|W|ro||
 |**2487**|[**CurrentElectricalPowerConsumptionElectricHeater**](## "Actual electrical power consumption of the auxiliary heater")|O3EInt32|4|W|ro||
 |**2488**|[**CurrentElectricalPowerConsumptionSystem**](## "Actual total electrical power consumption of the system")|O3EInt32|4|W|ro||
@@ -4005,13 +4005,48 @@
 | |- Maximum|O3EInt16|2||||
 | |- Average|O3EInt16|2||||
 | |- Error|O3EByteVal|1||||
-|**1439**|**NoiseReductionTimeScheduleMonday**|RawCodec|41||**rw**||
-|**1440**|**NoiseReductionTimeScheduleTuesday**|RawCodec|41||**rw**||
-|**1441**|**NoiseReductionTimeScheduleWednesday**|RawCodec|41||**rw**||
-|**1442**|**NoiseReductionTimeScheduleThursday**|RawCodec|41||**rw**||
-|**1443**|**NoiseReductionTimeScheduleFriday**|RawCodec|41||**rw**||
-|**1444**|**NoiseReductionTimeScheduleSaturday**|RawCodec|41||**rw**||
-|**1445**|**NoiseReductionTimeScheduleSunday**|RawCodec|41||**rw**||
+|**1439**|**NoiseReductionTimeScheduleMonday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1440**|**NoiseReductionTimeScheduleTuesday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1441**|**NoiseReductionTimeScheduleWednesday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1442**|**NoiseReductionTimeScheduleThursday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1443**|**NoiseReductionTimeScheduleFriday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1444**|**NoiseReductionTimeScheduleSaturday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
+|**1445**|**NoiseReductionTimeScheduleSunday**|*O3EList*|41||**rw**||
+| |- Count|O3EByteVal|1||||
+| |- Schedules|*O3EComplexType*|5||||
+| |- - Start|O3EStime|2||||
+| |- - Stop|O3EStime|2||||
+| |- - Level|O3EByteVal|1||||
 |**1451**|**ApplicationChecksum**|RawCodec|4||ro||
 |**1467**|**SafetyRelevantRemoteUnlock**|RawCodec|2||ro||
 |**1468**|**FuelCellGasPressure**|RawCodec|9||ro||
@@ -11968,17 +12003,15 @@
 | |- Sensor2|O3EInt16|2||||
 |**2356**|**CurrentSystemHeatingCoolingLevel**|O3EInt8|1||ro||
 |**2369**|[**HeatPumpCompressorStatistical**](## "Statistics for heat pump compressor starts")|*O3EComplexType*|14||ro||
-| |- Unknown1|RawCodec|6||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [RpsMin](## "Minimum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsMax](## "Maximum speed since compressor start")|O3EInt16|2|rps|||
+| |- [RpsAvg](## "Average speed since compressor start")|O3EInt16|2|rps|||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2370**|**AdditionalElectricHeaterStatistical**|*O3EComplexType*|11||ro||
 | |- Unknown1|RawCodec|3||||
-| |- [starts](## "Number of starts")|O3EInt16|2||||
-| |- Unknown2|RawCodec|2||||
-| |- [hours](## "Operating hours")|O3EInt16|2|h|||
-| |- Unknown3|RawCodec|2||||
+| |- [starts](## "Number of starts")|O3EInt32|4||||
+| |- [hours](## "Operating hours")|O3EInt32|4|h|||
 |**2371**|**VentilationControlMode**|*O3EComplexType*|2||ro||
 | |- Mode|O3EByteVal|1||||
 | |- Unknown|RawCodec|1||||
@@ -12486,7 +12519,11 @@
 | |- - HW-Version|O3ESoftVers|8||||
 | |- - VIN|O3EUtf8|16||||
 |**2539**|**AlternatingCurrentEnergyStatistic**|RawCodec|40||ro||
-|**2540**|**NoiseReductionSettings**|RawCodec|6||ro||
+|**2540**|**NoiseReductionSettings**|*O3EComplexType*|6||**rw**||
+| |- [Release](## "0: mode disabled, 1: time program set by operator, 2: time program set by installer only")|O3EByteVal|1||||
+| |- [Enabled](## "Time program 0: off, 1: on")|O3EByteVal|1||||
+| |- Unknown_2_4|RawCodec|3||||
+| |- [Level](## "Level of the active time phase, set by the device. 0: none, 1: slightly reduced, 2: maximum")|O3EByteVal|1||||
 |**2541**|**SupplyAirVolumeFlowConfigurationLimit**|*O3EComplexType*|4||ro||
 | |- Minimum|O3EInt16|2||||
 | |- Maximum|O3EInt16|2||||
@@ -13894,13 +13931,13 @@
 |**1434**|**ResetFuelCellStatistics**|RawCodec|1||ro||
 |**1435**|**FluelCellFlowTemperatueSensor**|*O3EComplexType*|9||ro||
 |**1436**|**FuelCellReturnTemperatureSensor**|*O3EComplexType*|9||ro||
-|**1439**|**NoiseReductionTimeScheduleMonday**|RawCodec|41||**rw**||
-|**1440**|**NoiseReductionTimeScheduleTuesday**|RawCodec|41||**rw**||
-|**1441**|**NoiseReductionTimeScheduleWednesday**|RawCodec|41||**rw**||
-|**1442**|**NoiseReductionTimeScheduleThursday**|RawCodec|41||**rw**||
-|**1443**|**NoiseReductionTimeScheduleFriday**|RawCodec|41||**rw**||
-|**1444**|**NoiseReductionTimeScheduleSaturday**|RawCodec|41||**rw**||
-|**1445**|**NoiseReductionTimeScheduleSunday**|RawCodec|41||**rw**||
+|**1439**|**NoiseReductionTimeScheduleMonday**|*O3EList*|41||**rw**||
+|**1440**|**NoiseReductionTimeScheduleTuesday**|*O3EList*|41||**rw**||
+|**1441**|**NoiseReductionTimeScheduleWednesday**|*O3EList*|41||**rw**||
+|**1442**|**NoiseReductionTimeScheduleThursday**|*O3EList*|41||**rw**||
+|**1443**|**NoiseReductionTimeScheduleFriday**|*O3EList*|41||**rw**||
+|**1444**|**NoiseReductionTimeScheduleSaturday**|*O3EList*|41||**rw**||
+|**1445**|**NoiseReductionTimeScheduleSunday**|*O3EList*|41||**rw**||
 |**1451**|**ApplicationChecksum**|RawCodec|4||ro||
 |**1467**|**SafetyRelevantRemoteUnlock**|RawCodec|2||ro||
 |**1468**|**FuelCellGasPressure**|RawCodec|9||ro||
@@ -14713,7 +14750,7 @@
 |**2537**|**BusTopologyMatrixNine**|*O3EList*|181||ro||
 |**2538**|**BusTopologyMatrixTen**|*O3EList*|181||ro||
 |**2539**|**AlternatingCurrentEnergyStatistic**|RawCodec|40||ro||
-|**2540**|**NoiseReductionSettings**|RawCodec|6||ro||
+|**2540**|**NoiseReductionSettings**|*O3EComplexType*|6||**rw**||
 |**2541**|**SupplyAirVolumeFlowConfigurationLimit**|*O3EComplexType*|4||ro||
 |**2542**|**ExhaustAirVolumeFlowConfigurationLimit**|*O3EComplexType*|4||ro||
 |**2543**|**SmartGridTemperatureOffsets**|*O3EComplexType*|10||**rw**||
