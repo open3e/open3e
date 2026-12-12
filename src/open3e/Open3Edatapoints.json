@@ -104328,11 +104328,12 @@
     "args": {
       "subTypes": [
         {
-          "codec": "RawCodec",
+          "codec": "O3EByteVal",
           "len": 1,
-          "id": "Unknown_0",
+          "id": "Release",
           "args": {
-            "desc": "",
+            "unit": "",
+            "desc": "0: mode disabled, 1: time program set by operator, 2: time program set by installer only",
             "info": "",
             "acc": ""
           }
@@ -104343,7 +104344,7 @@
           "id": "Enabled",
           "args": {
             "unit": "",
-            "desc": "",
+            "desc": "0: off, 1: on",
             "info": "",
             "acc": ""
           }
@@ -104364,7 +104365,7 @@
           "id": "Level",
           "args": {
             "unit": "",
-            "desc": "",
+            "desc": "0: off, 1: slightly reduced, 2: maximum",
             "info": "",
             "acc": ""
           }
