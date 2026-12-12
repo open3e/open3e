@@ -97,6 +97,7 @@ def test_noise_reduction_settings(raw_hex, enabled, level):
     codec = dataIdentifiers["dids"][2540]
     assert codec.acc == "rw"
     decoded = codec.decode(bytes.fromhex(raw_hex))
+    assert decoded["Release"] == 1
     assert decoded["Enabled"] == enabled
     assert decoded["Level"] == level
     assert codec.encode(decoded) == bytes.fromhex(raw_hex)
