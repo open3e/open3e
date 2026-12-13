@@ -44,7 +44,6 @@ from udsoncan.services import ReadDataByIdentifier
 from udsoncan.connections import PythonIsoTpConnection
 
 import can
-from can.interfaces.socketcan import SocketcanBus
 import isotp
 
 from doipclient import DoIPClient
@@ -57,6 +56,7 @@ from rich.table import Table
 import open3e.Open3Edatapoints
 import open3e.Open3Eenums
 import open3e.Open3EbusGuard
+import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 
@@ -121,14 +121,14 @@ def get_isotp_params() -> dict:
 
 
 class SharedCanContext:
-    """One shared SocketcanBus + can.Notifier for all probed/scanned addresses.
+    """One shared CAN bus + can.Notifier for all probed/scanned addresses.
 
     Avoids opening one raw socket per address; isotp.NotifierBasedCanStack
     registers/unregisters itself as a Notifier listener per address pair.
     """
 
     def __init__(self, channel: str):
-        self.bus = SocketcanBus(channel=channel, bitrate=250000)
+        self.bus = open3e.Open3Ecan.open_bus(channel)        # SocketCAN or e.g. slcan, refer to Open3Ecan.py
         self.notifier = can.Notifier(self.bus, listeners=[], timeout=1.0)
         self.channel = channel
         self.guard = None       # bus guard, set by main()
@@ -501,7 +501,7 @@ def configure_logging(log_level: str, log_file: str):
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="open3e_depictSysDev")
     conn_group = parser.add_mutually_exclusive_group()
-    conn_group.add_argument("-c", "--can", type=str, default=None, help="use CAN device, e.g. can0 (default: can0)")
+    conn_group.add_argument("-c", "--can", type=str, default=None, help="use CAN device, e.g. can0 (default), or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0")
     conn_group.add_argument("-d", "--doip", type=str, default=None, help="use DoIP access, e.g. 192.168.1.1")
     parser.add_argument("-s", "--simul", action='store_true', help="write simulation data files")
     parser.add_argument("--workers", type=int, default=None,

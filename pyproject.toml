@@ -51,6 +51,7 @@ dependencies = [
 ]
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "black>=26.3.1"]
+serial = ["pyserial"]                   # USB-CAN adapters with slcan firmware on a serial port
 [project.urls]
 Homepage = "https://github.com/open3e/open3e"
 documentation = "https://github.com/open3e/open3e"

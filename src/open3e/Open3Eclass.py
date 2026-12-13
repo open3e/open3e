@@ -25,7 +25,6 @@ from udsoncan.services import *
 
 from can.interface import Bus
 from udsoncan.connections import PythonIsoTpConnection
-from can.interfaces.socketcan import SocketcanBus
 import isotp
 
 from typing import Optional, Any
@@ -40,6 +39,7 @@ import open3e.Open3EdatapointsVariants
 import open3e.Open3Ecodecs
 from open3e.Open3Ecodecs import *
 import open3e.Open3EbusGuard
+import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 # import arbitrary python files as modules
@@ -138,7 +138,7 @@ class O3Eclass():
                 'rate_limit_window_size': 0.2,          # Ignored when rate_limit_enable=False. Sets the averaging window size for bitrate calculation when rate_limit_enable=True
                 'listen_mode': False                    # Does not use the listen_mode which prevent transmission.
             }
-            bus = SocketcanBus(channel=can, bitrate=250000)                                     # Link Layer (CAN protocol)
+            bus = open3e.Open3Ecan.open_bus(can)                                                # Link Layer (CAN protocol), SocketCAN or e.g. slcan, refer to Open3Ecan.py
             tp_addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=ecutx, rxid=ecurx) # Network layer addressing scheme
             stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
             stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load

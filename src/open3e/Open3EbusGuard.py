@@ -422,13 +422,13 @@ class BusGuard:
     # ~~~~~~ monitor thread ~~~~~~
 
     def start(self, bus=None):
-        """Start watching the bus. `bus` is any python-can bus; default is a SocketcanBus
-        on the channel, filtered to the diagnostic range."""
+        """Start watching the bus. `bus` is any python-can bus; default is the channel
+        opened by Open3Ecan (SocketCAN or e.g. slcan), filtered to the diagnostic range."""
         if self._thread is not None:
             return
         if bus is None:
-            from can.interfaces.socketcan import SocketcanBus
-            bus = SocketcanBus(channel=self.channel, can_filters=[CAN_FILTER])
+            from open3e.Open3Ecan import open_bus
+            bus = open_bus(self.channel, can_filters=[CAN_FILTER], bitrate=None)
         self._bus = bus
         self._stop.clear()
         self._thread = threading.Thread(target=self._run, name=f"busguard-{self.channel}", daemon=True)

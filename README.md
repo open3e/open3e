@@ -56,6 +56,16 @@ https://github.com/open3e/open3e/wiki/030-Installation-und-Inbetriebnahme-von-op
 # Setup CAN Bus
     sudo ip link set can0 up type can bitrate 250000
 
+## USB-CAN adapter on a serial port (slcan)
+Without SocketCAN, e.g. on BSD, macOS or Windows, or without `ip link` setup on Linux, open3e can use a USB-CAN adapter with slcan firmware, e.g. a CANable or CANable 2.0, directly on its serial port. Give the port with `-c`, open3e sets 250 kbit/s itself:
+
+    pip install pyserial
+    open3e -c /dev/ttyACM0 -r 268 -v        # Linux
+    open3e -c /dev/cuaU1 -r 268 -v          # OpenBSD, port of ucomN
+    open3e -c COM3 -r 268 -v                # Windows
+
+`-c` takes `[interface:]channel`: a name like `can0` is SocketCAN as before, a path starting with `/dev/` or `COMn` is slcan, and any other [python-can interface](https://python-can.readthedocs.io/en/stable/interfaces.html) can be named explicitly, e.g. `-c slcan:/dev/ttyUSB0` or `-c gs_usb:0`. This works for `open3e`, `open3e_depictSystem`, `open3e_depictSysDev` and `open3e_topology`. A serial port can be opened only once: open3e shares it between all ECU connections and the bus guard of one process, so run only one open3e process per adapter (e.g. one listener instead of several cron jobs).
+
 # Using the internal CAN bus
 Most E3 devices answer UDS requests on the external CAN bus. Some devices of the new generation, e.g. Vitocal 200-A ie, answer only on the internal CAN bus (connector 72 at Vitocal 200-A ie). Please be aware of the following before connecting open3e to an internal bus:
 
@@ -140,6 +150,7 @@ For more detailed description of the command line arguments see also the [accord
     options:
     -h, --help              show this help message and exit
     -c CAN, --can CAN       use can device, e.g. can0. `-c can0` is default, can be omitted.
+                            USB-CAN adapter with slcan firmware: serial port, e.g. `-c /dev/ttyACM0`, refer to [USB-CAN adapter on a serial port](#usb-can-adapter-on-a-serial-port-slcan)
     -d DOIP, --doip DOIP    use doip access, e.g. 192.168.1.1
     (*)-dev DEV, --dev DEV     boiler type --dev vdens or --dev vcal || pv/battery --dev vx3, --dev vair(*)
     -a, --scanall           dump all dids
@@ -375,7 +386,7 @@ are marked with a **UDS** badge in the HTML output.
     open3e_topology [-h] (-c IFACE | -d IP) -devices FILE [-o STEM] [--json] [-v]
 
     options:
-      -c IFACE, --can IFACE   CAN interface, e.g. can0
+      -c IFACE, --can IFACE   CAN interface, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0
       -d IP, --doip IP        DoIP IP address, e.g. 192.168.1.1
       -devices FILE           Path to devices.json (required)
       -o STEM                 Write STEM.json and STEM.html
