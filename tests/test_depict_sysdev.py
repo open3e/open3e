@@ -148,8 +148,7 @@ def test_probe_ecu_parses_devprop(monkeypatch):
     fake_client.send_request.return_value = fake_response
 
     monkeypatch.setattr("open3e.Open3E_depictSysDev.Client", lambda *a, **k: fake_client)
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClientUDSConnector", lambda *a, **k: MagicMock())
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClient", lambda *a, **k: MagicMock())
+    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoipConnection", lambda *a, **k: MagicMock())
 
     info = probe_ecu(shared=None, doip_ip="1.2.3.4", tx=0x681, e3_devices={2: "HMUMASTER"})
     assert info == EcuInfo(tx=0x681, devprop="HMUMASTER")
@@ -162,8 +161,7 @@ def test_probe_ecu_malformed_response_returns_none(monkeypatch):
     fake_client.send_request.return_value = fake_response
 
     monkeypatch.setattr("open3e.Open3E_depictSysDev.Client", lambda *a, **k: fake_client)
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClientUDSConnector", lambda *a, **k: MagicMock())
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClient", lambda *a, **k: MagicMock())
+    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoipConnection", lambda *a, **k: MagicMock())
 
     info = probe_ecu(shared=None, doip_ip="1.2.3.4", tx=0x681, e3_devices={})
     assert info is None
@@ -172,7 +170,7 @@ def test_probe_ecu_malformed_response_returns_none(monkeypatch):
 def test_scan_ecu_dids_continues_after_setup_exception(monkeypatch):
     # bug #1 regression: connection setup failure must not raise, must return []
     monkeypatch.setattr(
-        "open3e.Open3E_depictSysDev.DoIPClientUDSConnector",
+        "open3e.Open3E_depictSysDev.DoipConnection",
         MagicMock(side_effect=RuntimeError("bus error")),
     )
     result = scan_ecu_dids(shared=None, doip_ip="1.2.3.4", tx=0x681,
@@ -190,8 +188,7 @@ def test_scan_ecu_dids_skips_empty_positive_response(monkeypatch):
     fake_client.send_request.return_value = empty_response
 
     monkeypatch.setattr("open3e.Open3E_depictSysDev.Client", lambda *a, **k: fake_client)
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClientUDSConnector", lambda *a, **k: MagicMock())
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClient", lambda *a, **k: MagicMock())
+    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoipConnection", lambda *a, **k: MagicMock())
 
     progress_calls = []
     result = scan_ecu_dids(shared=None, doip_ip="1.2.3.4", tx=0x681,
@@ -208,8 +205,7 @@ def test_scan_ecu_dids_paces_requests_when_delay_set(monkeypatch):
     fake_client.send_request.side_effect = udsoncan.exceptions.NegativeResponseException(fake_response)
 
     monkeypatch.setattr("open3e.Open3E_depictSysDev.Client", lambda *a, **k: fake_client)
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClientUDSConnector", lambda *a, **k: MagicMock())
-    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoIPClient", lambda *a, **k: MagicMock())
+    monkeypatch.setattr("open3e.Open3E_depictSysDev.DoipConnection", lambda *a, **k: MagicMock())
 
     sleeps = []
     monkeypatch.setattr("open3e.Open3E_depictSysDev.time.sleep", lambda s: sleeps.append(s))

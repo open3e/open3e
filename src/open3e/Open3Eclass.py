@@ -16,8 +16,6 @@
 """
 
 import udsoncan
-from doipclient import DoIPClient
-from doipclient.connectors import DoIPClientUDSConnector
 #from udsoncan.client import Client
 from open3e.Open3EudsClient import Open3EudsClient
 from udsoncan.exceptions import *
@@ -41,6 +39,7 @@ from open3e.Open3Ecodecs import *
 import open3e.Open3EbusGuard
 import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
+from open3e.Open3Edoip import DoipConnection
 
 # import arbitrary python files as modules
 def import_path(path):
@@ -118,7 +117,7 @@ class O3Eclass():
         self.guard = None   # bus guard, CAN only
         self.bus = None     # CAN bus, closed in close()
         if(doip != None):
-            self.conn = DoIPClientUDSConnector(DoIPClient(doip, ecutx))
+            self.conn = DoipConnection(doip, ecutx)                                             # all ECUs share one session, refer to Open3Edoip.py
         else:
             # Refer to isotp documentation for full details about parameters
             isotp_params = {
