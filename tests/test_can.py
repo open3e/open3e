@@ -249,7 +249,7 @@ def test_lock_does_not_open_the_port(port, monkeypatch):
     fd = o3can._lock_port(port)
     try:
         assert port not in opened
-        assert opened == [o3can.lock_file_path(port)]
+        assert set(opened) == {o3can.lock_file_path(port)}
     finally:
         os.close(fd)
 
@@ -258,3 +258,22 @@ def test_lock_file_follows_symlinks(port, tmp_path):
     link = tmp_path / "by-id-canable"
     link.symlink_to(port)
     assert o3can.lock_file_path(str(link)) == o3can.lock_file_path(port)
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="POSIX only")
+def test_existing_lock_file_is_opened_without_creating_it(port, monkeypatch):
+    """Linux refuses O_CREAT in /tmp for an existing file of another user (fs.protected_regular)."""
+    import os
+    fd = foreign_lock(port)
+    real_open = os.open
+
+    def protected_open(path, flags, *a, **kw):
+        if flags & os.O_CREAT and os.path.exists(path):
+            raise PermissionError(13, "Permission denied", path)
+        return real_open(path, flags, *a, **kw)
+    monkeypatch.setattr(o3can.os, "open", protected_open)
+    try:
+        with pytest.raises(can.CanInitializationError, match="in use"):
+            o3can._lock_port(port)
+    finally:
+        os.close(fd)
