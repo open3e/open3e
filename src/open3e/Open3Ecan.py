@@ -100,8 +100,14 @@ def _lock_port(channel: str) -> Optional[int]:
         return None             # COM ports are exclusive anyway, URLs and missing paths: no lock
     import fcntl
     path = lock_file_path(channel)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o644)
+        try:
+            # Without O_CREAT first: Linux refuses it in /tmp for an existing file of another
+            # user (fs.protected_regular), even for root.
+            fd = os.open(path, flags)
+        except FileNotFoundError:
+            fd = os.open(path, flags | os.O_CREAT, 0o644)
     except OSError as e:
         logger.warning("CAN %s: cannot create lock file %s, continuing without lock: %s", channel, path, e)
         return None
