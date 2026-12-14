@@ -30,8 +30,6 @@ from can.interface import Bus
 from udsoncan.connections import PythonIsoTpConnection
 import isotp
 
-from doipclient import DoIPClient
-from doipclient.connectors import DoIPClientUDSConnector
 
 import open3e.Open3Edatapoints
 from open3e.Open3Edatapoints import *
@@ -39,6 +37,7 @@ import open3e.Open3Eenums
 import open3e.Open3EbusGuard
 import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
+from open3e.Open3Edoip import DoipConnection
 
 from pathlib import Path
 import importlib.util
@@ -72,7 +71,7 @@ def main():
                 print(hex(tx), end='\r')
                 rx = tx + 0x10
                 if(args.doip != None):
-                    conn = DoIPClientUDSConnector(DoIPClient(args.doip, tx))
+                    conn = DoipConnection(args.doip, tx)
                 else:
                     bus, conn = get_pycan_conn(can=can, ecurx=rx, ecutx=tx)
 
@@ -127,7 +126,7 @@ def main():
         lstfounds = []
 
         if(args.doip != None):
-            conn = DoIPClientUDSConnector(DoIPClient(args.doip, ecutx))
+            conn = DoipConnection(args.doip, ecutx)
         else:
             rx = ecutx + 0x10
             bus, conn = get_pycan_conn(can=can, ecurx=rx, ecutx=ecutx)
@@ -446,6 +445,9 @@ def main():
 
     did_variants = get_variants_dict(open3e_path)
 
+    # keeps the DoIP session open during the whole scan
+    doip_session = DoipConnection(args.doip, startcob) if(args.doip != None) else None
+
     try:
         # ++ scan ECUs/COB-IDs +++++++
         lstEcus = scan_cobs(startcob, lastcob)
@@ -459,6 +461,9 @@ def main():
         print(f"\n{e}")
         print("Scan stopped, no files written. Run it again when commissioning or the update is finished.")
         return 2
+    finally:
+        if(doip_session is not None):
+            doip_session.close()
 
     # ++ generate devices.json +++++++
     write_devices_json(lstEcus)

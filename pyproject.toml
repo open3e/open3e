@@ -43,7 +43,7 @@ classifiers = [
 keywords = ["E3", "CAN", "communication"]
 dependencies = [
   "udsoncan>=1.21.2",
-  "doipclient",
+  "doipclient>=1.2.2",
   "python-can",
   "can-isotp>=2.0.2",
   "paho-mqtt>=2.0.0",
