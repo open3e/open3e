@@ -435,6 +435,13 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.9.0 (unreleased)
+* **USB-CAN adapters with slcan firmware**, e.g. a CANable, can be used directly on their serial port: `-c /dev/ttyACM0`, or `-c COM3` on Windows. This works without SocketCAN, e.g. on BSD and macOS (Windows not tested yet). Other python-can interfaces can be given as `-c interface:channel`. `-c can0` works as before. Needs `pyserial`, refer to section [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan). Many thanks to geowiwi (#427)
+* Only one open3e process can use a serial port at a time, a second one stops with "in use by another process" (#427, #429)
+* **DoIP**: all ECUs share one connection now. Viessmann devices serve only one at a time, so with a `devices.json` most reads failed with timeouts or "Broken pipe". The connection is closed at the end and reopened if the device closed it. Thanks to stoli89 for the report, refer to issue #338
+* `open3e_depictSysDev` scans one ECU after the other when using DoIP. Scans on the CAN bus still run in parallel
+* `doipclient` 1.2.2 or later is required: versions 1.2.0 and 1.2.1 can refuse the connection
+
 ### 0.8.2 (2026-12-12)
 * DID 2540 `NoiseReductionSettings` is decoded and writable, so noise reduction can be switched on and off like in the app. `Release` is the installer parameter 2540.0 (0 mode disabled, 1 operator, 2 installer only), so writing 1 unlocks the mode. `Enabled` switches the time program on and off. `Level` shows the level of the active time phase (0 none, 1 slightly reduced, 2 maximum) and is set by the device. Always write all fields: writing only `Enabled` had no effect on one device, without an error. Thanks to bu-na, guschc and Steph-74, refer to discussion #216
 * DIDs 1439-1445 `NoiseReductionTimeSchedule<Day>` are decoded as time schedules (`Start`, `Stop`, `Level`)
