@@ -490,7 +490,7 @@ def main():
     help_version_string = get_package_version_string()
 
     parser = argparse.ArgumentParser(fromfile_prefix_chars='@', epilog=f'open3e {help_version_string}')
-    parser.add_argument("-c", "--can", type=str, help="use can device, e.g. can0")
+    parser.add_argument("-c", "--can", type=str, help="use can device, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0 or slcan:COM3")
     parser.add_argument("-d", "--doip", type=str, help="use doip access, e.g. 192.168.1.1")
     parser.add_argument("-dev", "--dev", type=str, help="boiler type --dev vdens or --dev vcal || pv/battery --dev vx3")
     parser.add_argument("-tx", "--ecuaddr", type=str, help="ECU Address")

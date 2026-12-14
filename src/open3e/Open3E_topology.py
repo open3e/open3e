@@ -162,7 +162,7 @@ def main():
 
     conn = parser.add_mutually_exclusive_group(required=True)
     conn.add_argument('-c', '--can',  type=str, metavar='IFACE',
-                      help='CAN interface, e.g. can0')
+                      help='CAN interface, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0')
     conn.add_argument('-d', '--doip', type=str, metavar='IP',
                       help='DoIP IP address, e.g. 192.168.1.1')
 

@@ -28,7 +28,6 @@ from udsoncan.services import ReadDataByIdentifier
 
 from can.interface import Bus
 from udsoncan.connections import PythonIsoTpConnection
-from can.interfaces.socketcan import SocketcanBus
 import isotp
 
 from doipclient import DoIPClient
@@ -38,6 +37,7 @@ import open3e.Open3Edatapoints
 from open3e.Open3Edatapoints import *
 import open3e.Open3Eenums
 import open3e.Open3EbusGuard
+import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
 
 from pathlib import Path
@@ -309,7 +309,7 @@ def main():
 
 
     def get_pycan_conn(can, ecurx:int, ecutx:int):
-        bus = SocketcanBus(channel=can, bitrate=250000)                                     # Link Layer (CAN protocol)
+        bus = open3e.Open3Ecan.open_bus(can)                                                # Link Layer (CAN protocol), refer to Open3Ecan.py
         tp_addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=ecutx, rxid=ecurx)       # Network layer addressing scheme
         isotp_params = get_isotp_params()
         stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
@@ -407,7 +407,7 @@ def main():
 # Main
 # +++++++++++++++++++++++++++++++++
     parser = argparse.ArgumentParser()
-    parser.add_argument("-c", "--can", type=str, help="use CAN device, e.g. can0")
+    parser.add_argument("-c", "--can", type=str, help="use CAN device, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0")
     parser.add_argument("-d", "--doip", type=str, help="use DoIP access, e.g. 192.168.1.1")
     parser.add_argument("-s", "--simul", action='store_true', help="write simulation data files")
     parser.add_argument("--busguard", choices=['on','off'], default='on', help="bus guard: stop the scan if another tester programs a control unit (CAN only, default: on)")
