@@ -64,7 +64,7 @@ Without SocketCAN, e.g. on BSD, macOS or Windows, or without `ip link` setup on 
     open3e -c /dev/cuaU1 -r 268 -v          # OpenBSD, port of ucomN
     open3e -c COM3 -r 268 -v                # Windows
 
-`-c` takes `[interface:]channel`: a name like `can0` is SocketCAN as before, a path starting with `/dev/` or `COMn` is slcan, and any other [python-can interface](https://python-can.readthedocs.io/en/stable/interfaces.html) can be named explicitly, e.g. `-c slcan:/dev/ttyUSB0` or `-c gs_usb:0`. This works for `open3e`, `open3e_depictSystem`, `open3e_depictSysDev` and `open3e_topology`. A serial port can be opened only once: open3e shares it between all ECU connections and the bus guard of one process, so run only one open3e process per adapter (e.g. one listener instead of several cron jobs).
+`-c` takes `[interface:]channel`: a name like `can0` is SocketCAN as before, a path starting with `/dev/` or `COMn` is slcan, and any other [python-can interface](https://python-can.readthedocs.io/en/stable/interfaces.html) can be named explicitly, e.g. `-c slcan:/dev/ttyUSB0` or `-c gs_usb:0`. This works for `open3e`, `open3e_depictSystem`, `open3e_depictSysDev` and `open3e_topology`. open3e shares a serial port between all ECU connections and the bus guard of one process and locks it, so only one open3e process can use an adapter at a time: a second one stops with "in use by another process". Use e.g. one listener instead of several cron jobs.
 
 # Using the internal CAN bus
 Most E3 devices answer UDS requests on the external CAN bus. Some devices of the new generation, e.g. Vitocal 200-A ie, answer only on the internal CAN bus (connector 72 at Vitocal 200-A ie). Please be aware of the following before connecting open3e to an internal bus:

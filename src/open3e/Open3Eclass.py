@@ -116,6 +116,7 @@ class O3Eclass():
 
         # select CAN / DoIP ~~~~~~~~~~~~~~~~~~
         self.guard = None   # bus guard, CAN only
+        self.bus = None     # CAN bus, closed in close()
         if(doip != None):
             self.conn = DoIPClientUDSConnector(DoIPClient(doip, ecutx))
         else:
@@ -138,7 +139,7 @@ class O3Eclass():
                 'rate_limit_window_size': 0.2,          # Ignored when rate_limit_enable=False. Sets the averaging window size for bitrate calculation when rate_limit_enable=True
                 'listen_mode': False                    # Does not use the listen_mode which prevent transmission.
             }
-            bus = open3e.Open3Ecan.open_bus(can)                                                # Link Layer (CAN protocol), SocketCAN or e.g. slcan, refer to Open3Ecan.py
+            bus = self.bus = open3e.Open3Ecan.open_bus(can)                                     # Link Layer (CAN protocol), SocketCAN or e.g. slcan, refer to Open3Ecan.py
             tp_addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=ecutx, rxid=ecurx) # Network layer addressing scheme
             stack = isotp.CanStack(bus=bus, address=tp_addr, params=isotp_params)               # Network/Transport layer (IsoTP protocol)
             stack.set_sleep_timing(0.01, 0.01)                                                  # Balancing speed and load
@@ -439,3 +440,6 @@ class O3Eclass():
 
     def close(self):
         self.uds_client.close()
+        if self.bus is not None:    # a shared bus (e.g. slcan) keeps a client until shut down
+            self.bus.shutdown()
+            self.bus = None

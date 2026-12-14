@@ -152,3 +152,109 @@ def test_bus_guard_on_shared_bus(channel):
     finally:
         guard.stop()
         ours.shutdown(); peer.shutdown()
+
+
+def test_own_frames_reported_back_by_the_interface_are_skipped(channel):
+    """Interfaces like gs_usb report sent frames with is_rx False: send() already passed them on."""
+    a = o3can.open_bus("virtual:" + channel)
+    b = o3can.open_bus("virtual:" + channel)
+    a._shared.bus.receive_own_messages = True   # the adapter reports our own frames back
+    try:
+        a.send(can.Message(arbitration_id=0x680, data=b"\x01", is_extended_id=False))
+        got = recv_all(b)
+        assert [(m.arbitration_id, m.is_rx) for m in got] == [(0x680, False)]   # once, as local
+        assert recv_all(a) == []                # no echo to the sender
+    finally:
+        a.shutdown(); b.shutdown()
+
+
+@pytest.fixture
+def port(tmp_path, monkeypatch):
+    """A path standing in for a serial port; the virtual interface takes any channel name."""
+    p = tmp_path / "ttyACM0"
+    p.write_bytes(b"")
+    monkeypatch.setenv("OPEN3E_BUSGUARD_DIR", str(tmp_path))
+    yield str(p)
+    o3can._close_all()
+
+
+def foreign_lock(port):
+    """Take the port's lock like a second open3e process would."""
+    import fcntl, os
+    fd = os.open(o3can.lock_file_path(port), os.O_RDONLY | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    return fd
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="POSIX only")
+def test_port_is_locked_while_open(port):
+    import os
+    a = o3can.open_bus("virtual:" + port)
+    b = o3can.open_bus("virtual:" + port)       # same process: shares the bus, no conflict
+    assert foreign_lock(port) is None           # another process cannot take the port
+    a.shutdown()
+    assert foreign_lock(port) is None           # still in use by b
+    b.shutdown()
+    fd = foreign_lock(port)                     # released with the last client
+    assert fd is not None
+    os.close(fd)
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="POSIX only")
+def test_second_process_on_a_locked_port_fails_before_opening(port, monkeypatch):
+    import os
+    fd = foreign_lock(port)
+    opened = []
+    monkeypatch.setattr(o3can.can, "Bus", lambda **kw: opened.append(kw))
+    try:
+        with pytest.raises(can.CanInitializationError, match="in use"):
+            o3can.open_bus("virtual:" + port)
+        assert opened == []                     # adapter not touched (no C/S5/O sent)
+        assert o3can._shared == {}
+    finally:
+        os.close(fd)
+
+
+def test_o3eclass_close_releases_its_bus_client(channel):
+    """O3Eclass.close() shuts its bus down, so e.g. the listener's service 77 writes leak no clients."""
+    from open3e.Open3Eclass import O3Eclass
+    import open3e.Open3EbusGuard as bg
+    spec = "virtual:" + channel
+    first = O3Eclass(ecutx=0x680, can=spec)
+    try:
+        shared = o3can._shared[("virtual", channel)]
+        n = len(shared._clients)
+        for _ in range(5):
+            O3Eclass(ecutx=0x680, can=spec).close()
+        assert len(shared._clients) == n
+        first.close()
+        assert len(shared._clients) == n - 1
+    finally:
+        guard = bg._guards.pop(spec, None)
+        if guard is not None:
+            guard.stop()
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="POSIX only")
+def test_lock_does_not_open_the_port(port, monkeypatch):
+    """Some systems (e.g. OpenBSD) allow a serial port to be opened only once: leave it to the interface."""
+    import os
+    real_open = os.open
+    opened = []
+    monkeypatch.setattr(o3can.os, "open", lambda path, *a, **kw: (opened.append(path), real_open(path, *a, **kw))[1])
+    fd = o3can._lock_port(port)
+    try:
+        assert port not in opened
+        assert opened == [o3can.lock_file_path(port)]
+    finally:
+        os.close(fd)
+
+
+def test_lock_file_follows_symlinks(port, tmp_path):
+    link = tmp_path / "by-id-canable"
+    link.symlink_to(port)
+    assert o3can.lock_file_path(str(link)) == o3can.lock_file_path(port)

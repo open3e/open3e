@@ -25,16 +25,26 @@ The CAN channel (`-c`) is given as `[interface:]channel`:
 
 SocketCAN may be opened any number of times, so open3e opens one socket per ECU
 connection and one for the bus guard, as before. Other interfaces, a serial port
-in particular, can be opened only once. For those, every user in the process gets
-a client of one shared bus: a reader thread passes each received frame to all
+in particular, should be opened only once. For those, every user in the process
+gets a client of one shared bus: a reader thread passes each received frame to all
 clients, and a frame sent by one client is passed to the others marked as sent on
 this host (is_rx False), just like the SocketCAN loopback, so the bus guard tells
 open3e's own requests from foreign ones the same way on every interface.
+
+A port given as a path (e.g. /dev/ttyACM0) is locked before the adapter is
+opened, so a second open3e process on the same port stops with an error instead
+of reconfiguring the adapter under the first one. Serial ports are not opened
+exclusively on Linux, so without the lock both would run and disturb each other.
+The lock is taken with flock() on a lock file (default directory /tmp, refer to
+OPEN3E_BUSGUARD_DIR), not on the port itself: some systems, e.g. OpenBSD, let a
+serial port be opened only once, so the port is opened only by the interface.
 """
 
 import atexit
 import copy
+import errno
 import logging
+import os
 import queue
 import re
 import threading
@@ -74,13 +84,52 @@ def open_bus(spec: str, can_filters: Optional[Sequence[dict]] = None,
         return shared.client(can_filters)
 
 
+def lock_file_path(channel: str) -> str:
+    """The lock file of a port given as a path; symlinks (e.g. /dev/serial/by-id/...) share it."""
+    folder = os.environ.get("OPEN3E_BUSGUARD_DIR") or "/tmp"
+    name = "".join(c if c.isalnum() or c in "-_." else "_" for c in os.path.realpath(channel))
+    return os.path.join(folder, f"open3e-port{name}.lock")
+
+
+def _lock_port(channel: str) -> Optional[int]:
+    """Lock a port given as a path against other processes; returns the lock's fd or None.
+
+    Raises can.CanInitializationError if another process holds the lock.
+    """
+    if os.name != "posix" or not channel.startswith("/") or not os.path.exists(channel):
+        return None             # COM ports are exclusive anyway, URLs and missing paths: no lock
+    import fcntl
+    path = lock_file_path(channel)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o644)
+    except OSError as e:
+        logger.warning("CAN %s: cannot create lock file %s, continuing without lock: %s", channel, path, e)
+        return None
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as e:
+        os.close(fd)
+        if e.errno in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+            raise can.CanInitializationError(
+                f"{channel} is in use by another process (e.g. another open3e); "
+                "run only one open3e process per adapter") from e
+        logger.warning("CAN %s: cannot lock the port, continuing without lock: %s", channel, e)
+        return None
+    return fd
+
+
 class _SharedBus:
     """One opened bus, shared by all clients in this process."""
 
     def __init__(self, interface: str, channel: str, bitrate: int):
         self.interface = interface
         self.channel = channel
-        self.bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+        self._lock_fd = _lock_port(channel)        # before can.Bus(), which configures the adapter
+        try:
+            self.bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+        except BaseException:
+            self._unlock()
+            raise
         self._clients = []
         self._lock = threading.Lock()
         self._send_lock = threading.Lock()
@@ -100,7 +149,8 @@ class _SharedBus:
                 continue
             if msg is None:
                 continue
-            msg.is_rx = True
+            if not msg.is_rx:   # own frame reported back by the interface (e.g. gs_usb):
+                continue        # send() already passed it to the other clients
             with self._lock:
                 clients = list(self._clients)
             for c in clients:
@@ -138,7 +188,15 @@ class _SharedBus:
             return
         self._stop.set()
         self._thread.join(2.0)
-        self.bus.shutdown()
+        try:
+            self.bus.shutdown()
+        finally:
+            self._unlock()
+
+    def _unlock(self):
+        if self._lock_fd is not None:
+            os.close(self._lock_fd)     # releases the flock
+            self._lock_fd = None
 
 
 class SharedBusClient(can.BusABC):
