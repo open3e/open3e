@@ -290,6 +290,8 @@ In case of a "negative response" code when writing data, you may try to use the 
     open3e -r 268,269,271,274,318,1043 -m 192.168.0.5:1883:open3e -t 1 -mfstr "{didNumber}_{didName}"
     -> will publish with custom identifier format: e.g. open3e/268_FlowTemperatureSensor 
 
+On connect to the broker, open3e publishes `online` on topic `<topic>/LWT` and its version on topic `<topic>/version`, e.g. `0.9.0 (3748a36)`, both retained. When open3e stops, `<topic>/LWT` changes to `offline`. The version helps integrations to detect changed structures of data points.
+
 # Listener mode
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd
     
@@ -443,6 +445,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 * **DoIP**: all ECUs share one connection now. Viessmann devices serve only one at a time, so with a `devices.json` most reads failed with timeouts or "Broken pipe". The connection is closed at the end and reopened if the device closed it. Thanks to stoli89 for the report, refer to issue #338
 * `open3e_depictSysDev` scans one ECU after the other when using DoIP. Scans on the CAN bus still run in parallel
 * `doipclient` 1.2.2 or later is required: versions 1.2.0 and 1.2.1 can refuse the connection
+* With option `-m`, the version of open3e is published on topic `<topic>/version` (retained), e.g. `0.9.0 (3748a36)`, so integrations can detect changed structures of data points. Thanks to m0baer for the suggestion, refer to issue #337
 
 ### 0.8.2 (2026-12-12)
 * DID 2540 `NoiseReductionSettings` is decoded and writable, so noise reduction can be switched on and off like in the app. `Release` is the installer parameter 2540.0 (0 mode disabled, 1 operator, 2 installer only), so writing 1 unlocks the mode. `Enabled` switches the time program on and off. `Level` shows the level of the active time phase (0 none, 1 slightly reduced, 2 maximum) and is set by the device. Always write all fields: writing only `Enabled` had no effect on one device, without an error. Thanks to bu-na, guschc and Steph-74, refer to discussion #216

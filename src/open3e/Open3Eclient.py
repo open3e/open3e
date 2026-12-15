@@ -166,6 +166,8 @@ def main():
         if args.listen != None:
             client.subscribe(args.listen)
         mqtt_client.publish(mqttTopic + "/LWT" , "online", qos=0,  retain=True)
+        # version of open3e, e.g. "0.9.0 (3748a36)", so integrations can detect changed data point structures
+        mqtt_client.publish(mqttTopic + "/version" , help_version_string, qos=0,  retain=True)
         
     def on_disconnect(client, userdata, flags, reason_code, properties):
         if reason_code != 0:
