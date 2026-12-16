@@ -296,7 +296,7 @@ On connect to the broker, open3e publishes `online` on topic `<topic>/LWT` and i
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd
     
     will listen for commands on topic open3e/cmnd with payload in json format:
-    {"mode":"read"|"read-raw"|"read-pure"|"read-all"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system"|"busguard-release", "data":[list of data], "addr":"ECU_addr"}
+    {"mode":"read"|"read-json"|"read-raw"|"read-pure"|"read-all"|"read-all-json"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system"|"busguard-release", "data":[list of data], "addr":"ECU_addr"}
     rem: "addr" is optional, otherwise default ECU address used
     
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd -r 0x6a1.1603,0x6a1.1831 -t 15 -m localhost:1883:open3e
@@ -439,7 +439,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
-### 0.9.0 (unreleased)
+### 0.9.0 (2026-12-17)
 * **USB-CAN adapters with slcan firmware**, e.g. a CANable, can be used directly on their serial port: `-c /dev/ttyACM0`, or `-c COM3` on Windows. This works without SocketCAN, e.g. on BSD and macOS (Windows not tested yet). Other python-can interfaces can be given as `-c interface:channel`. `-c can0` works as before. Needs `pyserial`, refer to section [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan). Many thanks to geowiwi (#427)
 * Only one open3e process can use a serial port at a time, a second one stops with "in use by another process" (#427, #429)
 * **DoIP**: all ECUs share one connection now. Viessmann devices serve only one at a time, so with a `devices.json` most reads failed with timeouts or "Broken pipe". The connection is closed at the end and reopened if the device closed it. Thanks to stoli89 for the report, refer to issue #338
