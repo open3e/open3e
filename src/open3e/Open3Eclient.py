@@ -324,7 +324,7 @@ def main():
                                 didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
                                 addr = didKey[0]
                                 ensure_ecu(addr)
-                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
+                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can)
                                 try:
                                     ecu77.writeByDid(didKey[1], didVal, raw=False, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
                                 finally:
@@ -337,7 +337,7 @@ def main():
                                 didKey = get_dids({"data":[wd[0]],"addr":getaddr(cd)})[0]  # Get [addr, did, sub]
                                 addr = didKey[0]
                                 ensure_ecu(addr)
-                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can, dev=args.dev)
+                                ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=addr+2, doip=args.doip, can=args.can)
                                 try:
                                     ecu77.writeByDid(didKey[1], didVal, raw=True, useService77=True, sub=didKey[2], readecu=dicEcus[addr])
                                 finally:
@@ -494,7 +494,7 @@ def main():
     parser = argparse.ArgumentParser(fromfile_prefix_chars='@', epilog=f'open3e {help_version_string}')
     parser.add_argument("-c", "--can", type=str, help="use can device, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0 or slcan:COM3")
     parser.add_argument("-d", "--doip", type=str, help="use doip access, e.g. 192.168.1.1")
-    parser.add_argument("-dev", "--dev", type=str, help="boiler type --dev vdens or --dev vcal || pv/battery --dev vx3")
+    parser.add_argument("-dev", "--dev", type=str, help=argparse.SUPPRESS)   # removed in 0.10.0, kept only to explain the error
     parser.add_argument("-tx", "--ecuaddr", type=str, help="ECU Address")
     parser.add_argument("-cnfg", "--config", type=str, help="json configuration file")
     parser.add_argument("-a", "--scanall", action='store_true', help="dump all dids")
@@ -517,6 +517,8 @@ def main():
     parser.add_argument("--guard-release", action='store_true', help="bus guard: end a running hold, e.g. when commissioning is finished")
     args = parser.parse_args()
 
+    if(args.dev is not None):
+        parser.error("option -dev was removed in version 0.10.0. Run open3e_depictSystem once and use the devices.json it creates (default), refer to issue #433")
 
     if(args.can == None):
         args.can = 'can0' 
@@ -535,10 +537,7 @@ def main():
             return
 
     # list of ECUs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if(args.config != None):
-        if(args.config == 'dev'):  # short
-            args.config = 'devices.json'
-    elif(args.dev is None):
+    if(args.config is None) or (args.config == 'dev'):  # 'dev': short
         # default since V0.4.0
         args.config = 'devices.json'
 
@@ -558,10 +557,9 @@ def main():
         if(args.config is not None):
             print(f"Configuration file {args.config} not found, continuing with generic DID list, ECU {hex(deftx)}", file=sys.stderr)
         # only default device
-        ecu = open3e.Open3Eclass.O3Eclass(ecutx=deftx, doip=args.doip, can=args.can, dev=args.dev)
+        ecu = open3e.Open3Eclass.O3Eclass(ecutx=deftx, doip=args.doip, can=args.can)
         dicEcus[deftx] = ecu
-        name = hex(deftx) if (args.dev is None) else args.dev  #TODO args.dev may be s/t like 'OpenE3datapoints_680.py'...
-        dicDevAddrs[name] = deftx
+        dicDevAddrs[hex(deftx)] = deftx
         
 
     # MQTT setup ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -642,7 +640,7 @@ def main():
                     if args.forcesid77:
                         ensure_ecu(ecu)
                         print_write(ecu, did, sub, val, raw=True, f77=True)
-                        ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can, dev=args.dev)
+                        ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can)
                         succ,code = ecu77.writeByDid(did, val, raw=True, useService77=True, sub=sub, readecu=dicEcus[ecu])
                         ecu77.close()
                     else:
@@ -661,7 +659,7 @@ def main():
                 if args.forcesid77:
                     ensure_ecu(ecu)
                     print_write(ecu, did, sub, val, f77=True)
-                    ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can, dev=args.dev)
+                    ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can)
                     succ,code = ecu77.writeByDid(did, val, raw=False, useService77=True, sub=sub, readecu=dicEcus[ecu])
                     ecu77.close()
                 else:
@@ -682,7 +680,7 @@ def main():
                     if args.forcesid77:
                         ensure_ecu(ecu)
                         print_write(ecu, did, sub, val, f77=True)
-                        ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can, dev=args.dev)
+                        ecu77 = open3e.Open3Eclass.O3Eclass(ecutx=ecu+2, doip=args.doip, can=args.can)
                         succ,code = ecu77.writeByDid(did, val, raw=False, useService77=True, sub=sub, readecu=dicEcus[ecu])
                         ecu77.close()
                     else:

@@ -38,21 +38,15 @@ def readfile(file):
 # Main
 # ++++++++++++++++++
 def main():
+    # prints a device specific data point file, e.g. Open3Edatapoints_680.py created by open3e_depictSystem,
+    # with the definitions of Open3Edatapoints.py filled in for the entries 'None'
     parser = argparse.ArgumentParser()
-    parser.add_argument("-dev", "--dev", type=str, help="--dev vdens or vcal or vx3 or vair")
+    parser.add_argument("dplist", type=str, help="device specific data point file, e.g. Open3Edatapoints_680.py")
+    parser.add_argument("--common", type=str, default="Open3Edatapoints.py", help="common data point file (default: Open3Edatapoints.py)")
     args = parser.parse_args()
 
-    dev = "vcal"
-    devfile = ""
-    unifile = "Open3Edatapoints.py"
-
-    if(args.dev != None):
-        dev = args.dev
-
-    if('.py' in dev):
-        devfile = dev
-    else:
-        devfile = "Open3Edatapoints" + dev.capitalize() + ".py"
+    devfile = args.dplist
+    unifile = args.common
 
 
     dicuni = readfile(unifile)

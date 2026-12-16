@@ -78,8 +78,8 @@ class O3Eclass():
                 if('.py' in dev):
                     didmoduledev = import_path(dev)
                 else:
-                    module_name = "open3e.Open3Edatapoints" + dev.capitalize()
-                    didmoduledev = importlib.import_module(module_name)
+                    # the device lists Open3EdatapointsVcal.py etc. were removed in 0.10.0 (issue #433)
+                    raise ValueError(f"dev={dev!r}: expected a data point file (.py), e.g. Open3Edatapoints_680.py created by open3e_depictSystem")
 
                 # load datapoints for selected device
                 
