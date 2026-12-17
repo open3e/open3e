@@ -166,6 +166,8 @@ def main():
         if args.listen != None:
             client.subscribe(args.listen)
         mqtt_client.publish(mqttTopic + "/LWT" , "online", qos=0,  retain=True)
+        # version of open3e, e.g. "0.9.0 (3748a36)", so integrations can detect changed data point structures
+        mqtt_client.publish(mqttTopic + "/version" , help_version_string, qos=0,  retain=True)
         
     def on_disconnect(client, userdata, flags, reason_code, properties):
         if reason_code != 0:
@@ -490,7 +492,7 @@ def main():
     help_version_string = get_package_version_string()
 
     parser = argparse.ArgumentParser(fromfile_prefix_chars='@', epilog=f'open3e {help_version_string}')
-    parser.add_argument("-c", "--can", type=str, help="use can device, e.g. can0")
+    parser.add_argument("-c", "--can", type=str, help="use can device, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0 or slcan:COM3")
     parser.add_argument("-d", "--doip", type=str, help="use doip access, e.g. 192.168.1.1")
     parser.add_argument("-dev", "--dev", type=str, help="boiler type --dev vdens or --dev vcal || pv/battery --dev vx3")
     parser.add_argument("-tx", "--ecuaddr", type=str, help="ECU Address")

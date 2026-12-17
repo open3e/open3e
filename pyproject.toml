@@ -28,7 +28,7 @@ namespaces = true
 # PEP 621 https://peps.python.org/pep-0621/
 [project]
 name = "open3e"
-version = "0.8.2"
+version = "0.9.0"
 # for automated versioning by pypa/setuptools_scm. see https://peps.python.org/pep-0621/#dynamic
 # dynamic = ["version"]
 description = "Connects to E3 (vcal, vdens, vx3...) controllers via CAN or DOIP (UDS)."
@@ -43,7 +43,7 @@ classifiers = [
 keywords = ["E3", "CAN", "communication"]
 dependencies = [
   "udsoncan>=1.21.2",
-  "doipclient",
+  "doipclient>=1.2.2",
   "python-can",
   "can-isotp>=2.0.2",
   "paho-mqtt>=2.0.0",
@@ -51,6 +51,7 @@ dependencies = [
 ]
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "black>=26.3.1"]
+serial = ["pyserial"]                   # USB-CAN adapters with slcan firmware on a serial port
 [project.urls]
 Homepage = "https://github.com/open3e/open3e"
 documentation = "https://github.com/open3e/open3e"

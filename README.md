@@ -1,5 +1,7 @@
 **_Community project: open3e on ESP32-S3_** — [open3e-esp32](https://github.com/boonkerz/open3e-esp32) is a standalone firmware for the Waveshare ESP32-S3-RS485-CAN board that reads E3 devices directly from the CAN bus and publishes to MQTT, without a Raspberry Pi. Codecs and data point database are ported from open3e. See the [project wiki](https://github.com/boonkerz/open3e-esp32/blob/main/docs/open3e-wiki.md) for details.
 
+**_New: USB-CAN adapters with slcan firmware_** — open3e can now use adapters such as the CANable directly on their serial port, e.g. `-c /dev/ttyACM0`, without SocketCAN. See [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan) for details.
+
 **_New: bus guard_** — open3e now watches the CAN bus for commissioning, software updates and other critical UDS traffic of other testers and holds its own requests for 10 minutes after it. This matters especially on the internal CAN bus. See [Using the internal CAN bus](#using-the-internal-can-bus) and [Bus guard](#bus-guard) for details.
 
 <BR>
@@ -55,6 +57,16 @@ https://github.com/open3e/open3e/wiki/030-Installation-und-Inbetriebnahme-von-op
 
 # Setup CAN Bus
     sudo ip link set can0 up type can bitrate 250000
+
+## USB-CAN adapter on a serial port (slcan)
+Without SocketCAN, e.g. on BSD, macOS or Windows, or without `ip link` setup on Linux, open3e can use a USB-CAN adapter with slcan firmware, e.g. a CANable or CANable 2.0, directly on its serial port. Give the port with `-c`, open3e sets 250 kbit/s itself:
+
+    pip install pyserial
+    open3e -c /dev/ttyACM0 -r 268 -v        # Linux
+    open3e -c /dev/cuaU1 -r 268 -v          # OpenBSD, port of ucomN
+    open3e -c COM3 -r 268 -v                # Windows
+
+`-c` takes `[interface:]channel`: a name like `can0` is SocketCAN as before, a path starting with `/dev/` or `COMn` is slcan, and any other [python-can interface](https://python-can.readthedocs.io/en/stable/interfaces.html) can be named explicitly, e.g. `-c slcan:/dev/ttyUSB0` or `-c gs_usb:0`. This works for `open3e`, `open3e_depictSystem`, `open3e_depictSysDev` and `open3e_topology`. open3e shares a serial port between all ECU connections and the bus guard of one process and locks it, so only one open3e process can use an adapter at a time: a second one stops with "in use by another process". Use e.g. one listener instead of several cron jobs.
 
 # Using the internal CAN bus
 Most E3 devices answer UDS requests on the external CAN bus. Some devices of the new generation, e.g. Vitocal 200-A ie, answer only on the internal CAN bus (connector 72 at Vitocal 200-A ie). Please be aware of the following before connecting open3e to an internal bus:
@@ -140,6 +152,7 @@ For more detailed description of the command line arguments see also the [accord
     options:
     -h, --help              show this help message and exit
     -c CAN, --can CAN       use can device, e.g. can0. `-c can0` is default, can be omitted.
+                            USB-CAN adapter with slcan firmware: serial port, e.g. `-c /dev/ttyACM0`, refer to [USB-CAN adapter on a serial port](#usb-can-adapter-on-a-serial-port-slcan)
     -d DOIP, --doip DOIP    use doip access, e.g. 192.168.1.1
     (*)-dev DEV, --dev DEV     boiler type --dev vdens or --dev vcal || pv/battery --dev vx3, --dev vair(*)
     -a, --scanall           dump all dids
@@ -277,11 +290,13 @@ In case of a "negative response" code when writing data, you may try to use the 
     open3e -r 268,269,271,274,318,1043 -m 192.168.0.5:1883:open3e -t 1 -mfstr "{didNumber}_{didName}"
     -> will publish with custom identifier format: e.g. open3e/268_FlowTemperatureSensor 
 
+On connect to the broker, open3e publishes `online` on topic `<topic>/LWT` and its version on topic `<topic>/version`, e.g. `0.9.0 (3748a36)`, both retained. When open3e stops, `<topic>/LWT` changes to `offline`. The version helps integrations to detect changed structures of data points.
+
 # Listener mode
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd
     
     will listen for commands on topic open3e/cmnd with payload in json format:
-    {"mode":"read"|"read-raw"|"read-pure"|"read-all"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system"|"busguard-release", "data":[list of data], "addr":"ECU_addr"}
+    {"mode":"read"|"read-json"|"read-raw"|"read-pure"|"read-all"|"read-all-json"|"write"|"write-raw"|"write-sid77"|"write-raw-sid77"|"system"|"busguard-release", "data":[list of data], "addr":"ECU_addr"}
     rem: "addr" is optional, otherwise default ECU address used
     
     open3e -m localhost:1883:open3e -mfstr "{didNumber}_{didName}" -l open3e/cmnd -r 0x6a1.1603,0x6a1.1831 -t 15 -m localhost:1883:open3e
@@ -375,7 +390,7 @@ are marked with a **UDS** badge in the HTML output.
     open3e_topology [-h] (-c IFACE | -d IP) -devices FILE [-o STEM] [--json] [-v]
 
     options:
-      -c IFACE, --can IFACE   CAN interface, e.g. can0
+      -c IFACE, --can IFACE   CAN interface, e.g. can0, or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0
       -d IP, --doip IP        DoIP IP address, e.g. 192.168.1.1
       -devices FILE           Path to devices.json (required)
       -o STEM                 Write STEM.json and STEM.html
@@ -423,6 +438,14 @@ If you want to work on the codebase you can clone the repository and work in "ed
 **Hint: If you get an error like "A "pyproject.toml" file was found, but editable mode currently requires a setup.py based build." you are running an old pip version. Editable mode requires pip version >= 21.1.**
 
 # Changelog
+
+### 0.9.0 (2026-12-17)
+* **USB-CAN adapters with slcan firmware**, e.g. a CANable, can be used directly on their serial port: `-c /dev/ttyACM0`, or `-c COM3` on Windows. This works without SocketCAN, e.g. on BSD and macOS (Windows not tested yet). Other python-can interfaces can be given as `-c interface:channel`. `-c can0` works as before. Needs `pyserial`, refer to section [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan). Many thanks to geowiwi (#427)
+* Only one open3e process can use a serial port at a time, a second one stops with "in use by another process" (#427, #429)
+* **DoIP**: all ECUs share one connection now. Viessmann devices serve only one at a time, so with a `devices.json` most reads failed with timeouts or "Broken pipe". The connection is closed at the end and reopened if the device closed it. Thanks to stoli89 for the report, refer to issue #338
+* `open3e_depictSysDev` scans one ECU after the other when using DoIP. Scans on the CAN bus still run in parallel
+* `doipclient` 1.2.2 or later is required: versions 1.2.0 and 1.2.1 can refuse the connection
+* With option `-m`, the version of open3e is published on topic `<topic>/version` (retained), e.g. `0.9.0 (3748a36)`, so integrations can detect changed structures of data points. Thanks to m0baer for the suggestion, refer to issue #337
 
 ### 0.8.2 (2026-12-12)
 * DID 2540 `NoiseReductionSettings` is decoded and writable, so noise reduction can be switched on and off like in the app. `Release` is the installer parameter 2540.0 (0 mode disabled, 1 operator, 2 installer only), so writing 1 unlocks the mode. `Enabled` switches the time program on and off. `Level` shows the level of the active time phase (0 none, 1 slightly reduced, 2 maximum) and is set by the device. Always write all fields: writing only `Enabled` had no effect on one device, without an error. Thanks to bu-na, guschc and Steph-74, refer to discussion #216

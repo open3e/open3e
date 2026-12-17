@@ -44,11 +44,8 @@ from udsoncan.services import ReadDataByIdentifier
 from udsoncan.connections import PythonIsoTpConnection
 
 import can
-from can.interfaces.socketcan import SocketcanBus
 import isotp
 
-from doipclient import DoIPClient
-from doipclient.connectors import DoIPClientUDSConnector
 
 from rich.console import Console
 from rich.live import Live
@@ -57,7 +54,9 @@ from rich.table import Table
 import open3e.Open3Edatapoints
 import open3e.Open3Eenums
 import open3e.Open3EbusGuard
+import open3e.Open3Ecan
 from open3e.Open3EbusGuard import BusGuardBlocked, GuardedIsoTpConnection
+from open3e.Open3Edoip import DoipConnection
 
 
 # NOTE: do not use logging.getLogger(__name__) here — this module is also invoked
@@ -121,14 +120,14 @@ def get_isotp_params() -> dict:
 
 
 class SharedCanContext:
-    """One shared SocketcanBus + can.Notifier for all probed/scanned addresses.
+    """One shared CAN bus + can.Notifier for all probed/scanned addresses.
 
     Avoids opening one raw socket per address; isotp.NotifierBasedCanStack
     registers/unregisters itself as a Notifier listener per address pair.
     """
 
     def __init__(self, channel: str):
-        self.bus = SocketcanBus(channel=channel, bitrate=250000)
+        self.bus = open3e.Open3Ecan.open_bus(channel)        # SocketCAN or e.g. slcan, refer to Open3Ecan.py
         self.notifier = can.Notifier(self.bus, listeners=[], timeout=1.0)
         self.channel = channel
         self.guard = None       # bus guard, set by main()
@@ -161,7 +160,7 @@ def probe_ecu(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx: in
     t0 = time.monotonic()
     try:
         if doip_ip is not None:
-            conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
+            conn = DoipConnection(doip_ip, tx)
         else:
             stack = shared.open_stack(tx, rx)
             conn = GuardedIsoTpConnection(stack, shared.guard, rx, txid=tx)
@@ -206,7 +205,7 @@ def scan_ecu_dids(shared: Optional[SharedCanContext], doip_ip: Optional[str], tx
     lstfounds = []
     try:
         if doip_ip is not None:
-            conn = DoIPClientUDSConnector(DoIPClient(doip_ip, tx))
+            conn = DoipConnection(doip_ip, tx)
         else:
             stack = shared.open_stack(tx, rx)
             conn = GuardedIsoTpConnection(stack, shared.guard, rx, txid=tx)
@@ -501,12 +500,12 @@ def configure_logging(log_level: str, log_file: str):
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="open3e_depictSysDev")
     conn_group = parser.add_mutually_exclusive_group()
-    conn_group.add_argument("-c", "--can", type=str, default=None, help="use CAN device, e.g. can0 (default: can0)")
+    conn_group.add_argument("-c", "--can", type=str, default=None, help="use CAN device, e.g. can0 (default), or a USB-CAN adapter with slcan firmware, e.g. /dev/ttyACM0")
     conn_group.add_argument("-d", "--doip", type=str, default=None, help="use DoIP access, e.g. 192.168.1.1")
     parser.add_argument("-s", "--simul", action='store_true', help="write simulation data files")
     parser.add_argument("--workers", type=int, default=None,
                          help="max concurrent scan threads (default: min(%d, address-range-size) for discovery; "
-                              "min(workers, #ECUs found) for DID scan)" % DEFAULT_MAX_WORKERS)
+                              "min(workers, #ECUs found) for DID scan; always 1 with DoIP)" % DEFAULT_MAX_WORKERS)
     parser.add_argument("--delay-ms", type=int, default=DEFAULT_DELAY_MS,
                          help="pause in ms between consecutive DID requests within one ECU's scan, to avoid "
                               "flooding a real ECU's diagnostic handling (default: %d, use 0 to disable)"
@@ -555,6 +554,11 @@ def main(argv=None):
                                     state_dir=args.guard_dir)
 
     shared = SharedCanContext(can_channel) if doip_ip is None else None
+    doip_session = None
+    if doip_ip is not None:
+        # One DoIP session for the whole scan, and one request at a time: refer to Open3Edoip.py
+        doip_session = DoipConnection(doip_ip, args.startcob)
+        args.workers = 1
     try:
         if shared is not None and args.busguard == 'on':
             # The scan sends many requests in a short time. Watch the bus first and do not
@@ -610,6 +614,8 @@ def main(argv=None):
     finally:
         if shared is not None:
             shared.close()
+        if doip_session is not None:
+            doip_session.close()
 
 
 if __name__ == "__main__":
