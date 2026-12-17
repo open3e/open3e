@@ -1,6 +1,6 @@
 # Open3E - List of data points
 - Version of general data points: 20261212
-- Version of variant data points: 20261127
+- Version of variant data points: 20261216
 
 ### Remarks
 * Information on write access to data points (column Access) is based on documents of Viessmann
@@ -2068,6 +2068,7 @@
 | |- - VIN|O3EUtf8|16||||
 |**960**|**ExhaustPipeType**|O3EByteVal|1||ro||
 |**961**|**SecurityAlgorithmNumber**|RawCodec|2||ro||
+|**961**|**SecurityAlgorithmNumber**|O3EInt8|1||ro||
 |**962**|**BootLoaderVersion**|O3ESoftVers|8||ro||
 |**963**|**SparePartNumber**|O3EUtf8|16||ro||
 |**964**|[**ActiveDiagnosticSession**](## "{0: NotSet, 1: Default, 2: ProgrammingSession, 3: ExtendedDiagnosticSession, 4: SafetySystemDiagnosticSession, 64: ManufacturerProgramming, 65: ManufacturerDiagnostic, 96: SystemSupplier(VEG)Programming, 97: SystemSupplier(VEG)Diagnostic}")|O3EEnum|1||ro||
@@ -13742,6 +13743,7 @@
 |**954**|[**BusTopologyMatrix**](## "Matrix of CAN bus topology")|*O3EList*|181||ro||
 |**960**|**ExhaustPipeType**|O3EByteVal|1||ro||
 |**961**|**SecurityAlgorithmNumber**|RawCodec|2||ro||
+|**961**|**SecurityAlgorithmNumber**|O3EInt8|1||ro||
 |**962**|**BootLoaderVersion**|O3ESoftVers|8||ro||
 |**963**|**SparePartNumber**|O3EUtf8|16||ro||
 |**964**|[**ActiveDiagnosticSession**](## "{0: NotSet, 1: Default, 2: ProgrammingSession, 3: ExtendedDiagnosticSession, 4: SafetySystemDiagnosticSession, 64: ManufacturerProgramming, 65: ManufacturerDiagnostic, 96: SystemSupplier(VEG)Programming, 97: SystemSupplier(VEG)Diagnostic}")|O3EEnum|1||ro||
