@@ -1,5 +1,7 @@
 **_Community project: open3e on ESP32-S3_** — [open3e-esp32](https://github.com/boonkerz/open3e-esp32) is a standalone firmware for the Waveshare ESP32-S3-RS485-CAN board that reads E3 devices directly from the CAN bus and publishes to MQTT, without a Raspberry Pi. Codecs and data point database are ported from open3e. See the [project wiki](https://github.com/boonkerz/open3e-esp32/blob/main/docs/open3e-wiki.md) for details.
 
+**_New: option `-dev` removed (V0.10.0)_** — the outdated device lists behind `-dev` are gone. Run `open3e_depictSystem` once instead, open3e then uses the `devices.json` it creates. See the [changelog](#0100-unreleased) for details.
+
 **_New: USB-CAN adapters with slcan firmware_** — open3e can now use adapters such as the CANable directly on their serial port, e.g. `-c /dev/ttyACM0`, without SocketCAN. See [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan) for details.
 
 **_New: bus guard_** — open3e now watches the CAN bus for commissioning, software updates and other critical UDS traffic of other testers and holds its own requests for 10 minutes after it. This matters especially on the internal CAN bus. See [Using the internal CAN bus](#using-the-internal-can-bus) and [Bus guard](#bus-guard) for details.
