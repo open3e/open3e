@@ -442,7 +442,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 ### 0.10.0 (unreleased)
 * **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Run `open3e_depictSystem` once instead: open3e uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
 * DID 961 `SecurityAlgorithmNumber` with length 1 (Vitodens) is a variant now, taken over from the former Vitodens list
-* `printdatapoints.py` takes the data point file as argument, e.g. `python printdatapoints.py Open3Edatapoints_680.py`
+* `printdatapoints.py` removed, it is obsolete without the device lists. Thanks to philippoo66
 
 ### 0.9.0 (2026-12-17)
 * **USB-CAN adapters with slcan firmware**, e.g. a CANable, can be used directly on their serial port: `-c /dev/ttyACM0`, or `-c COM3` on Windows. This works without SocketCAN, e.g. on BSD and macOS (Windows not tested yet). Other python-can interfaces can be given as `-c interface:channel`. `-c can0` works as before. Needs `pyserial`, refer to section [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan). Many thanks to geowiwi (#427)
