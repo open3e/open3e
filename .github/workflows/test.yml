@@ -53,3 +53,25 @@ jobs:
         run: pip install -e .[dev]
       - name: test
         run: python -m pytest tests/test_codecs.py --cov
+  plain-install-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.12", "3.14"]
+      max-parallel: 2
+    name: Python ${{ matrix.python-version }} - plain install, no extras
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          architecture: "x64"
+      - name: installation without extras, as users install it
+        run: pip install .
+      - name: all commands start
+        run: |
+          for cmd in open3e open3e_depictSystem open3e_depictSysDev open3e_dids2json open3e_dids2md open3e_topology; do
+            echo "== $cmd"; $cmd --help > /dev/null
+          done

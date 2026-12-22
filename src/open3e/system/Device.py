@@ -15,7 +15,7 @@
 """
 from dataclasses import dataclass
 
-from typing_extensions import Optional
+from typing import Optional
 
 from open3e.system.DeviceFeature import DeviceFeature
 
