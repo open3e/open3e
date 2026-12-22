@@ -440,7 +440,7 @@ If you want to work on the codebase you can clone the repository and work in "ed
 # Changelog
 
 ### 0.10.0 (2026-12-23)
-* **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Run `open3e_depictSystem` once instead: open3e uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
+* **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Only users of `-dev` need to act: run `open3e_depictSystem` once, open3e then uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. An existing `devices.json` keeps working unchanged, unless its `dpList` was edited by hand to point to one of the removed files. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
 * DID 961 `SecurityAlgorithmNumber` with length 1 (Vitodens) is a variant now, taken over from the former Vitodens list
 * `printdatapoints.py` removed, it is obsolete without the device lists. Thanks to philippoo66
 
