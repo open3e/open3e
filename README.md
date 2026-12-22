@@ -1,6 +1,6 @@
 **_Community project: open3e on ESP32-S3_** — [open3e-esp32](https://github.com/boonkerz/open3e-esp32) is a standalone firmware for the Waveshare ESP32-S3-RS485-CAN board that reads E3 devices directly from the CAN bus and publishes to MQTT, without a Raspberry Pi. Codecs and data point database are ported from open3e. See the [project wiki](https://github.com/boonkerz/open3e-esp32/blob/main/docs/open3e-wiki.md) for details.
 
-**_New: option `-dev` removed (V0.10.0)_** — the outdated device lists behind `-dev` are gone. Run `open3e_depictSystem` once instead, open3e then uses the `devices.json` it creates. See the [changelog](#0100-unreleased) for details.
+**_New: option `-dev` removed (V0.10.0)_** — the outdated device lists behind `-dev` are gone. Run `open3e_depictSystem` once instead, open3e then uses the `devices.json` it creates. See the [changelog](#0100-2026-12-23) for details.
 
 **_New: USB-CAN adapters with slcan firmware_** — open3e can now use adapters such as the CANable directly on their serial port, e.g. `-c /dev/ttyACM0`, without SocketCAN. See [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan) for details.
 
@@ -439,10 +439,13 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
-### 0.10.0 (unreleased)
+### 0.10.0 (2026-12-23)
 * **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Run `open3e_depictSystem` once instead: open3e uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
 * DID 961 `SecurityAlgorithmNumber` with length 1 (Vitodens) is a variant now, taken over from the former Vitodens list
 * `printdatapoints.py` removed, it is obsolete without the device lists. Thanks to philippoo66
+
+### 0.9.1 (2026-12-22)
+* Fixed: open3e did not start after a fresh installation on Python 3.12 or later ("No module named 'typing_extensions'"). python-can 4.7.0 no longer installs `typing_extensions` there, and open3e had used it without declaring it. Existing installations were not affected. A new CI job checks that all commands start after a plain installation
 
 ### 0.9.0 (2026-12-17)
 * **USB-CAN adapters with slcan firmware**, e.g. a CANable, can be used directly on their serial port: `-c /dev/ttyACM0`, or `-c COM3` on Windows. This works without SocketCAN, e.g. on BSD and macOS (Windows not tested yet). Other python-can interfaces can be given as `-c interface:channel`. `-c can0` works as before. Needs `pyserial`, refer to section [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan). Many thanks to geowiwi (#427)
