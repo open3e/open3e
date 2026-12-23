@@ -207,6 +207,22 @@
       }
     }
   },
+  "961": {
+    "1": {
+      "codec": "O3EInt8",
+      "len": 1,
+      "id": "SecurityAlgorithmNumber",
+      "args": {
+        "scale": 1.0,
+        "signed": false,
+        "decimals": 0,
+        "unit": "",
+        "desc": "",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
   "1006": {
     "3": {
       "codec": "O3EComplexType",
@@ -30331,5 +30347,5 @@
       }
     }
   },
-  "Version": "20261127"
+  "Version": "20261216"
 }

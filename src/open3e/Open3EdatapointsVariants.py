@@ -17,7 +17,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "variants", 
-    "Version": "20261127",
+    "Version": "20261216",
     "dids" : 
     {
         504 : { 10: O3EComplexType(10, "DomesticHotWaterSetpointMetaData", [O3EInt16(2, "LowerBufferLimitTemperature", signed=True, unit="°C"), O3EInt16(2, "MinimumBufferTemperature", signed=True, unit="°C"), O3EInt16(2, "DefaultBufferTemperature", signed=True, unit="°C"), O3EInt16(2, "MaximumBufferTemperature", signed=True, unit="°C"), O3EInt16(2, "UpperBufferLimitTemperature", signed=True, unit="°C")], acc="rw")},
@@ -30,6 +30,7 @@ dataIdentifiers = {
         633 : {  0: O3EUtf8(0, "CentralHeatingSevenCircuitName", acc="rw")},    # variable length: text plus terminating NUL, refer to discussion #415
         634 : {  0: O3EUtf8(0, "CentralHeatingEightCircuitName", acc="rw")},    # variable length: text plus terminating NUL, refer to discussion #415
         874 : {  2: O3EComplexType(2, "LegionellaProtectionTargetTemperatureSetpoint", [O3EInt16(2, "Setpoint", unit="°C")], acc="rw")},
+        961 : {  1: O3EInt8(1, "SecurityAlgorithmNumber", acc="ro")},    # Vitodens, from former Open3EdatapointsVdens.py, length 1 and 2 exist (Dreman65, issue #433)
         1006 : { 3: O3EComplexType(3, "TargetQuickMode", [O3EByteVal(1, "SetModeOneTimesHotWater"), O3EByteVal(1, "State"), RawCodec(1, "Unknown")], desc="External request for one-time charging of domestic hot water (0: off, 2: one-time request)", info="[Link](https://github.com/open3e/open3e/discussions/318)", acc="rw"),
              6: O3EComplexType(6, "TargetQuickMode", [O3EByteVal(1, "OpMode"), O3EBool(1, "Required"), O3EInt16(2, "Runtime", scale=1.0, unit="min"), RawCodec(2, "Unknown")], desc="Quick mode request of Vitoair (OpMode 8: intensive, 9: noise reduced) with runtime in minutes", info="[Link](https://github.com/open3e/open3e/discussions/318)", acc="rw"),    # Vitoair FS 300, see https://github.com/MojoOli/open3e-ha/issues/63
             },

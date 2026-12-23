@@ -1,5 +1,7 @@
 **_Community project: open3e on ESP32-S3_** — [open3e-esp32](https://github.com/boonkerz/open3e-esp32) is a standalone firmware for the Waveshare ESP32-S3-RS485-CAN board that reads E3 devices directly from the CAN bus and publishes to MQTT, without a Raspberry Pi. Codecs and data point database are ported from open3e. See the [project wiki](https://github.com/boonkerz/open3e-esp32/blob/main/docs/open3e-wiki.md) for details.
 
+**_New: option `-dev` removed (V0.10.0)_** — the outdated device lists behind `-dev` are gone. Run `open3e_depictSystem` once instead, open3e then uses the `devices.json` it creates. See the [changelog](#0100-2026-12-23) for details.
+
 **_New: USB-CAN adapters with slcan firmware_** — open3e can now use adapters such as the CANable directly on their serial port, e.g. `-c /dev/ttyACM0`, without SocketCAN. See [USB-CAN adapter on a serial port (slcan)](#usb-can-adapter-on-a-serial-port-slcan) for details.
 
 **_New: bus guard_** — open3e now watches the CAN bus for commissioning, software updates and other critical UDS traffic of other testers and holds its own requests for 10 minutes after it. This matters especially on the internal CAN bus. See [Using the internal CAN bus](#using-the-internal-can-bus) and [Bus guard](#bus-guard) for details.
@@ -131,7 +133,6 @@ Pls. make sure to use same working directory for `open3e` as used for running `o
 By using the optional switch `-s` data files for simulation get created. 
 
 To refer to a specific device, you have to use "complex addressing mode", e.g. to read dids 268 and 269 of device 0x680 use `-cnfg devices.json -r 0x680.268,0x680.269`.
-Do not use option `-dev` in this context.
 
 It's possible to change naming of devices by editing `devices.json`:
 When you change `"0x680": {` to `"vitocal": {` you can use read commands like `-r vitocal.268,vitocal.269`.
@@ -147,14 +148,13 @@ Infos about data points are available [here](https://github.com/open3e/open3e/bl
 
 For more detailed description of the command line arguments see also the [according section](https://github.com/open3e/open3e/wiki/032-Command-Line-Arguments) in the Wiki.
 
-    usage: open3e [-h] [@argsfile] [-c CAN] [-d DOIP] [-dev DEV] [-a] [-r READ] [-raw] [-w WRITE] [-f77] [-t TIMESTEP] [-m MQTT] [-mfstr MQTTFORMATSTRING] [-muser MQTTUSER:PASSW] [-mcid mqtt-client-id] [-j] [-v] [-l CMND-TOPIC] [-tx ECUADDR] [-cnfg DEVICES.JSON]
+    usage: open3e [-h] [@argsfile] [-c CAN] [-d DOIP] [-a] [-r READ] [-raw] [-w WRITE] [-f77] [-t TIMESTEP] [-m MQTT] [-mfstr MQTTFORMATSTRING] [-muser MQTTUSER:PASSW] [-mcid mqtt-client-id] [-j] [-v] [-l CMND-TOPIC] [-tx ECUADDR] [-cnfg DEVICES.JSON]
 
     options:
     -h, --help              show this help message and exit
     -c CAN, --can CAN       use can device, e.g. can0. `-c can0` is default, can be omitted.
                             USB-CAN adapter with slcan firmware: serial port, e.g. `-c /dev/ttyACM0`, refer to [USB-CAN adapter on a serial port](#usb-can-adapter-on-a-serial-port-slcan)
     -d DOIP, --doip DOIP    use doip access, e.g. 192.168.1.1
-    (*)-dev DEV, --dev DEV     boiler type --dev vdens or --dev vcal || pv/battery --dev vx3, --dev vair(*)
     -a, --scanall           dump all dids
     -r READ, --read READ    read did, e.g. 257,258
     -raw, --raw             return raw data for all dids
@@ -183,7 +183,7 @@ For more detailed description of the command line arguments see also the [accord
     -l, --listen            mqtt topic to listen for commands, e.g. `open3e/cmnd`
     @argsfile               use arguments given in a file. Seperate line for each argument. No linebreak after final entry. 
 
-(*) **Attention!** The option `-dev DEV, --dev DEV` is deprecated and may be removed in future versions. 
+The option `-dev` was removed in V0.10.0. Run `open3e_depictSystem` once instead, open3e then uses the `devices.json` it creates.
 
 Since V0.4.0 `-cnfg devices.json` is default and does not need to get specified.
 
@@ -438,6 +438,11 @@ If you want to work on the codebase you can clone the repository and work in "ed
 **Hint: If you get an error like "A "pyproject.toml" file was found, but editable mode currently requires a setup.py based build." you are running an old pip version. Editable mode requires pip version >= 21.1.**
 
 # Changelog
+
+### 0.10.0 (2026-12-23)
+* **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Only users of `-dev` need to act: run `open3e_depictSystem` once, open3e then uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. An existing `devices.json` keeps working unchanged, unless its `dpList` was edited by hand to point to one of the removed files. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
+* DID 961 `SecurityAlgorithmNumber` with length 1 (Vitodens) is a variant now, taken over from the former Vitodens list
+* `printdatapoints.py` removed, it is obsolete without the device lists. Thanks to philippoo66
 
 ### 0.9.1 (2026-12-22)
 * Fixed: open3e did not start after a fresh installation on Python 3.12 or later ("No module named 'typing_extensions'"). python-can 4.7.0 no longer installs `typing_extensions` there, and open3e had used it without declaring it. Existing installations were not affected. A new CI job checks that all commands start after a plain installation
