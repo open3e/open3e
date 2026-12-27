@@ -2652,6 +2652,13 @@ E3Enums = {
         1: "Fully opened",
     },
 
+    "DiverterValvePositions": {
+        0: "CentralHeating",
+        1: "MidPosition",
+        2: "DomesticHotWater",
+        3: "Driving",
+    }, # from Viessmann documentation, used for DID 386, refer to discussion #442
+
     "DeviceDisplayModeStates": {
         0: "Standard",
         1: "Turned",
