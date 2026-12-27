@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261227",
+    "Version": "20261228",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -366,7 +366,7 @@ dataIdentifiers = {
         1132 : O3EComplexType(97, "ViessmannIdentificationNumberListInternal", [O3EByteVal(1, "Count"), O3EUtf8(16, "VIN1"), O3EUtf8(16, "VIN2"), O3EUtf8(16, "VIN3"), O3EUtf8(16, "VIN4"), O3EUtf8(16, "VIN5"), O3EUtf8(16, "VIN6")], acc="ro"),
         1136 : RawCodec(4, "SolarProperty", acc="ro"),
         1137 : O3EByteVal(1, "ServiceModeActivation", acc="ro"),
-        1138 : RawCodec(1, "AccentLedBar", acc="ro"),
+        1138 : O3EEnum(1, "AccentLedBar", "AccentLedBarStates", desc="Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing", info="[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)", acc="rw"),    # Vitodens 100-W, tested by PoleTransformer
         1139 : O3EComplexType(7, "CentralHeatingCurveAdaptionParameter", [O3EInt16(2, "TemperatureHigh", signed=True, unit="°C"), O3EInt16(2, "TemperatureLow", signed=True, unit="°C"), RawCodec(3, "Unknown")], acc="rw"),
         1165 : O3EByteVal(1, "BackendConnectionStatus", acc="ro"),
         1166 : RawCodec(5, "ResetDtcHistory", acc="ro"),
