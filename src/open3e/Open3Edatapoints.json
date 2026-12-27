@@ -41504,10 +41504,10 @@
           "len": 2,
           "id": "IntegralValue",
           "args": {
-            "scale": 1,
+            "scale": 10.0,
             "signed": false,
             "decimals": 0,
-            "unit": "50 K x min",
+            "unit": "K x min",
             "desc": "",
             "info": "",
             "acc": ""

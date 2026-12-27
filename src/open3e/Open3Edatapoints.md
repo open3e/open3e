@@ -4242,7 +4242,7 @@
 | |- unknown|RawCodec|1||||
 | |- BurnerOffMinTime|O3EInt16|2|min|||
 | |- BurnerOffMaxTime|O3EInt16|2|min|||
-| |- IntegralValue|O3EInt16|2|50 K x min|||
+| |- IntegralValue|O3EInt16|2|K x min|||
 |**1607**|**MalfunctionUnitBlocked**|O3EByteVal|1||ro||
 |**1608**|**DifferentialTemperatureControllerHeatSourceTemperatureSensor**|*O3EComplexType*|9||ro||
 | |- Actual|O3EInt16|2||||
