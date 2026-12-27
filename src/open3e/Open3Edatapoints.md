@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261224
+- Version of general data points: 20261227
 - Version of variant data points: 20261224
 
 ### Remarks
@@ -1003,7 +1003,13 @@
 | |- Maximum|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- Average|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- [SensorStatus](## "{0: no_error, 1: interruption, 2: short_circuit, 3: electrical_fault, 4: not_available, 5: invalidates}")|O3EEnum|1||||
-|**272**|**DomesticHotWaterFlowSensor**|RawCodec|10||ro||
+|**272**|[**DomesticHotWaterFlowSensor**](## "Domestic hot water flow sensor")|*O3EComplexType*|10||ro|[Link](https://github.com/open3e/open3e/discussions/442)|
+| |- Actual|O3EInt16|2|l/min|||
+| |- Minimum|O3EInt16|2|l/min|||
+| |- Maximum|O3EInt16|2|l/min|||
+| |- Average|O3EInt16|2|l/min|||
+| |- [SensorStatus](## "{0: no_error, 1: interruption, 2: short_circuit, 3: electrical_fault, 4: not_available, 5: invalidates}")|O3EEnum|1||||
+| |- [TapActive](## "Domestic hot water tapping active (0: no, 1: yes)")|O3EByteVal|1||||
 |**273**|[**SolarRoofTemperatureSensor**](## "Actual collector temperature value")|*O3EComplexType*|9||ro||
 | |- Actual|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- Minimum|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
@@ -1249,7 +1255,7 @@
 | |- [TimeFormat](## "{0: TwentyFourHours, 1: TwelveHours}")|O3EEnum|1||||
 | |- TimeZone|O3EByteVal|1||||
 | |- Unknown|RawCodec|1||||
-|**386**|**DiverterValveTargetPosition**|O3EByteVal|1||**rw**||
+|**386**|[**DiverterValveTargetPosition**](## "Requested position of the diverter valve {0: CentralHeating, 1: MidPosition, 2: DomesticHotWater, 3: Driving}")|O3EEnum|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**388**|[**ElectronicExpansionValveOneTargetPositionPercent**](## "Target position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|**rw**||
 |**389**|[**ElectronicExpansionValveOneCurrentPositionPercent**](## "Actual position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|ro||
 |**390**|[**ElectronicExpansionValveTwoTargetPositionPercent**](## "Target position expansion valve two (evaporator outlet)")|O3EInt8|1|%|**rw**||
@@ -4236,7 +4242,7 @@
 | |- unknown|RawCodec|1||||
 | |- BurnerOffMinTime|O3EInt16|2|min|||
 | |- BurnerOffMaxTime|O3EInt16|2|min|||
-| |- IntegralValue|O3EInt16|2|50 K x min|||
+| |- IntegralValue|O3EInt16|2|K x min|||
 |**1607**|**MalfunctionUnitBlocked**|O3EByteVal|1||ro||
 |**1608**|**DifferentialTemperatureControllerHeatSourceTemperatureSensor**|*O3EComplexType*|9||ro||
 | |- Actual|O3EInt16|2||||
@@ -13553,7 +13559,7 @@
 |**268**|[**FlowTemperatureSensor**](## "Flow temperature in the primary circuit downstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**269**|[**ReturnTemperatureSensor**](## "Flow temperature in the primary circuit upstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**271**|[**DomesticHotWaterSensor**](## "Actual temperature domestic hot water buffer")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
-|**272**|**DomesticHotWaterFlowSensor**|RawCodec|10||ro||
+|**272**|[**DomesticHotWaterFlowSensor**](## "Domestic hot water flow sensor")|*O3EComplexType*|10||ro|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**273**|[**SolarRoofTemperatureSensor**](## "Actual collector temperature value")|*O3EComplexType*|9||ro||
 |**274**|[**OutsideTemperatureSensor**](## "Outside temperature value")|*O3EComplexType*|9||ro||
 |**275**|[**SolarBottomTemperatureSensor**](## "Actual collector return temperature value")|*O3EComplexType*|9||ro||
@@ -13602,7 +13608,7 @@
 |**380**|**PointOfCommonCouplingPhaseThree**|*O3EComplexType*|4||ro||
 |**381**|[**CentralHeatingPump**](## "Status of the primary circuit pump")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/discussions/212)|
 |**382**|**UnitsAndFormats**|*O3EComplexType*|5||ro||
-|**386**|**DiverterValveTargetPosition**|O3EByteVal|1||**rw**||
+|**386**|[**DiverterValveTargetPosition**](## "Requested position of the diverter valve {0: CentralHeating, 1: MidPosition, 2: DomesticHotWater, 3: Driving}")|O3EEnum|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**388**|[**ElectronicExpansionValveOneTargetPositionPercent**](## "Target position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|**rw**||
 |**389**|[**ElectronicExpansionValveOneCurrentPositionPercent**](## "Actual position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|ro||
 |**390**|[**ElectronicExpansionValveTwoTargetPositionPercent**](## "Target position expansion valve two (evaporator outlet)")|O3EInt8|1|%|**rw**||

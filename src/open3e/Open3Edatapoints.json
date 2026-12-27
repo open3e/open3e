@@ -1015,12 +1015,92 @@
     }
   },
   "272": {
-    "codec": "RawCodec",
+    "codec": "O3EComplexType",
     "len": 10,
     "id": "DomesticHotWaterFlowSensor",
     "args": {
-      "desc": "",
-      "info": "",
+      "subTypes": [
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Actual",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Minimum",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Maximum",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Average",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EEnum",
+          "len": 1,
+          "id": "SensorStatus",
+          "args": {
+            "listStr": "SensorStates",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "TapActive",
+          "args": {
+            "unit": "",
+            "desc": "Domestic hot water tapping active (0: no, 1: yes)",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
+      "desc": "Domestic hot water flow sensor",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/442)",
       "acc": "ro"
     }
   },
@@ -4211,13 +4291,13 @@
     }
   },
   "386": {
-    "codec": "O3EByteVal",
+    "codec": "O3EEnum",
     "len": 1,
     "id": "DiverterValveTargetPosition",
     "args": {
-      "unit": "",
-      "desc": "",
-      "info": "",
+      "listStr": "DiverterValvePositions",
+      "desc": "Requested position of the diverter valve",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/442)",
       "acc": "rw"
     }
   },
@@ -41424,10 +41504,10 @@
           "len": 2,
           "id": "IntegralValue",
           "args": {
-            "scale": 1,
+            "scale": 10.0,
             "signed": false,
             "decimals": 0,
-            "unit": "50 K x min",
+            "unit": "K x min",
             "desc": "",
             "info": "",
             "acc": ""
@@ -115984,5 +116064,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261224"
+  "Version": "20261227"
 }
