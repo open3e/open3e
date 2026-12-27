@@ -39499,9 +39499,9 @@
     "id": "ResetServiceInterval",
     "args": {
       "unit": "",
-      "desc": "",
-      "info": "",
-      "acc": "ro"
+      "desc": "Write 1 to reset the service interval, reads back 0",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/437)",
+      "acc": "rw"
     }
   },
   "1415": {
@@ -115984,5 +115984,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261212"
+  "Version": "20261224"
 }

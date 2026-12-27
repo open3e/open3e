@@ -1,4 +1,578 @@
 {
+  "257": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "StatusDtcList",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "State",
+                  "args": {
+                    "listStr": "States",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "List of active status messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "259": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "InfoDtcList",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Info",
+                  "args": {
+                    "listStr": "Infos",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "List of active info messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "261": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "ServiceDtcList",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Service",
+                  "args": {
+                    "listStr": "Services",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "List of active service messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "262": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "ServiceDtcHistory",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Service",
+                  "args": {
+                    "listStr": "Services",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "History of service messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "263": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "WarningDtcList",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Warning",
+                  "args": {
+                    "listStr": "Warnings",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "List of active warning messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "264": {
+    "64": {
+      "codec": "O3EList",
+      "len": 64,
+      "id": "WarningDtcHistory",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "GrandTotal",
+            "args": {
+              "unit": "",
+              "desc": "Total number of entries",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Warning",
+                  "args": {
+                    "listStr": "Warnings",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "History of warning messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "265": {
+    "62": {
+      "codec": "O3EList",
+      "len": 62,
+      "id": "ErrorDtcList",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Error",
+                  "args": {
+                    "listStr": "Errors",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "List of active error messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "266": {
+    "64": {
+      "codec": "O3EList",
+      "len": 64,
+      "id": "ErrorDtcHistory",
+      "args": {
+        "subTypes": [
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "Count",
+            "args": {
+              "unit": "",
+              "desc": "Number of entries listed",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EByteVal",
+            "len": 2,
+            "id": "GrandTotal",
+            "args": {
+              "unit": "",
+              "desc": "Total number of entries",
+              "info": "",
+              "acc": ""
+            }
+          },
+          {
+            "codec": "O3EComplexType",
+            "len": 12,
+            "id": "ListEntries",
+            "args": {
+              "subTypes": [
+                {
+                  "codec": "O3EEnum",
+                  "len": 2,
+                  "id": "Error",
+                  "args": {
+                    "listStr": "Errors",
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "O3EDateTime",
+                  "len": 8,
+                  "id": "DateTime",
+                  "args": {
+                    "timeformat": "VM",
+                    "desc": "Date of event",
+                    "info": "",
+                    "acc": ""
+                  }
+                },
+                {
+                  "codec": "RawCodec",
+                  "len": 2,
+                  "id": "Unknown",
+                  "args": {
+                    "desc": "",
+                    "info": "",
+                    "acc": ""
+                  }
+                }
+              ],
+              "desc": "",
+              "info": "",
+              "acc": ""
+            }
+          }
+        ],
+        "desc": "History of error messages",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
   "504": {
     "10": {
       "codec": "O3EComplexType",
@@ -791,6 +1365,30 @@
             }
           }
         ],
+        "desc": "",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "1047": {
+    "55": {
+      "codec": "RawCodec",
+      "len": 55,
+      "id": "TimeSeriesRecordedFlowTemperatureSensor",
+      "args": {
+        "desc": "",
+        "info": "",
+        "acc": "ro"
+      }
+    }
+  },
+  "1093": {
+    "3": {
+      "codec": "RawCodec",
+      "len": 3,
+      "id": "ExhaustPipeLength",
+      "args": {
         "desc": "",
         "info": "",
         "acc": "ro"
@@ -30347,5 +30945,5 @@
       }
     }
   },
-  "Version": "20261216"
+  "Version": "20261224"
 }

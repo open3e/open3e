@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261212",
+    "Version": "20261224",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -483,7 +483,7 @@ dataIdentifiers = {
         1396 : O3EComplexType(3, "MixerTwoCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
         1397 : O3EComplexType(3, "MixerThreeCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
         1398 : O3EComplexType(3, "MixerFourCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
-        1411 : O3EByteVal(1, "ResetServiceInterval", acc="ro"),
+        1411 : O3EByteVal(1, "ResetServiceInterval", desc="Write 1 to reset the service interval, reads back 0", info="[Link](https://github.com/open3e/open3e/discussions/437)", acc="rw"),    # Vitodens 100-W B1HF-19, refer to discussion #437
         1415 : O3EComplexType(2, "MixerOneCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 1: Operating Mode", acc="rw"),
         1416 : O3EComplexType(2, "MixerTwoCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 2: Operating Mode", acc="rw"),
         1417 : O3EComplexType(2, "MixerThreeCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 3: Operating Mode", acc="rw"),
