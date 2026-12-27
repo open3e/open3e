@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261227
+- Version of general data points: 20261228
 - Version of variant data points: 20261227
 
 ### Remarks
@@ -2321,7 +2321,7 @@
 | |- VIN6|O3EUtf8|16||||
 |**1136**|**SolarProperty**|RawCodec|4||ro||
 |**1137**|**ServiceModeActivation**|O3EByteVal|1||ro||
-|**1138**|**AccentLedBar**|RawCodec|1||ro||
+|**1138**|[**AccentLedBar**](## "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing {0: Off, 1: On}")|O3EEnum|1||**rw**|[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)|
 |**1139**|**CentralHeatingCurveAdaptionParameter**|*O3EComplexType*|7||**rw**||
 | |- TemperatureHigh|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- TemperatureLow|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
@@ -13912,7 +13912,7 @@
 |**1132**|**ViessmannIdentificationNumberListInternal**|*O3EComplexType*|97||ro||
 |**1136**|**SolarProperty**|RawCodec|4||ro||
 |**1137**|**ServiceModeActivation**|O3EByteVal|1||ro||
-|**1138**|**AccentLedBar**|RawCodec|1||ro||
+|**1138**|[**AccentLedBar**](## "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing {0: Off, 1: On}")|O3EEnum|1||**rw**|[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)|
 |**1139**|**CentralHeatingCurveAdaptionParameter**|*O3EComplexType*|7||**rw**||
 |**1165**|**BackendConnectionStatus**|O3EByteVal|1||ro||
 |**1166**|**ResetDtcHistory**|RawCodec|5||ro||

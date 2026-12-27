@@ -15797,13 +15797,14 @@
     }
   },
   "1138": {
-    "codec": "RawCodec",
+    "codec": "O3EEnum",
     "len": 1,
     "id": "AccentLedBar",
     "args": {
-      "desc": "",
-      "info": "",
-      "acc": "ro"
+      "listStr": "AccentLedBarStates",
+      "desc": "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing",
+      "info": "[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)",
+      "acc": "rw"
     }
   },
   "1139": {
@@ -116064,5 +116065,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261227"
+  "Version": "20261228"
 }
