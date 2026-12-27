@@ -1411,7 +1411,7 @@
               "signed": true,
               "decimals": 0,
               "unit": "W",
-              "desc": "Active Power",
+              "desc": "Active Power at the grid connection, positive: grid supply, negative: feed-in",
               "info": "",
               "acc": ""
             }
@@ -1487,7 +1487,7 @@
             }
           }
         ],
-        "desc": "Actual Power at Point of Common Coupling",
+        "desc": "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)",
         "info": "",
         "acc": "ro"
       }
@@ -30945,5 +30945,5 @@
       }
     }
   },
-  "Version": "20261224"
+  "Version": "20261227"
 }
