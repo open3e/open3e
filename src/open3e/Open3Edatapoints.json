@@ -41375,7 +41375,7 @@
             "signed": true,
             "decimals": 0,
             "unit": "W",
-            "desc": "Active Power",
+            "desc": "Active Power at the grid connection, positive: grid supply, negative: feed-in",
             "info": "",
             "acc": ""
           }
@@ -41395,7 +41395,7 @@
           }
         }
       ],
-      "desc": "Actual Power at Point of Common Coupling",
+      "desc": "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)",
       "info": "[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)",
       "acc": "ro"
     }
@@ -44690,7 +44690,7 @@
             "scale": 1.0,
             "signed": true,
             "decimals": 0,
-            "unit": "V",
+            "unit": "A",
             "desc": "",
             "info": "",
             "acc": ""

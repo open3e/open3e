@@ -1,6 +1,6 @@
 # Open3E - List of data points
 - Version of general data points: 20261227
-- Version of variant data points: 20261224
+- Version of variant data points: 20261227
 
 ### Remarks
 * Information on write access to data points (column Access) is based on documents of Viessmann
@@ -621,11 +621,11 @@
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
 | |- [Mode](## "Requested Operating Mode {0: Off, 1: Heating, 2: Parallel Operation: Heating HotWater, 3: Parallel Operation: Heating Cooling, 4: TestMode, 5: Cooling, 255: Automatic}")|O3EEnum|1||||
 | |- [State](## "Actual Operating Mode {0: Off, 1: Heating Reduced, 2: Heating Normal, 3: Heating Comfort, 4: Fixed Flow Temperature, 5: Frost Protection, 6: Energy Saving Reduced, 7: Energy Saving Normal, 8: Energy Saving Comfort, 9: Cooling Reduced, 10: Cooling Normal, 11: Cooling Comfort, 255: No request}")|O3EEnum|1||||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
 | |- [ActivePowerDup](## "Active Power Duplicate")|O3EInt16|2|W|||
 | |- PadZeros|O3EInt16|2||||
@@ -709,7 +709,7 @@
 |**1832**|[**PhotovoltaicStringCurrent**](## "Current Photovoltaic Current per String (resolution is 1 Ampere)")|*O3EComplexType*|12||ro||
 | |- String1|O3EInt32|4|A|||
 | |- String2|O3EInt32|4|A|||
-| |- String3|O3EInt32|4|V|||
+| |- String3|O3EInt32|4|A|||
 |**1833**|[**PhotovoltaicStringVoltage**](## "Current Photovoltaic Voltage per String")|*O3EComplexType*|12||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 | |- String1|O3EInt32|4|V|||
 | |- String2|O3EInt32|4|V|||
@@ -836,8 +836,8 @@
 |**1392**|[**GeneratedDomesticHotWaterOutputMonthMatrix**](## "Generated Domestic Hot Water Output Per Month")|*O3EComplexType*|124||ro||
 |**1393**|[**GeneratedDomesticHotWaterOutputYearMatrix**](## "Generated Domestic Hot Water Output Per Year")|*O3EComplexType*|96||ro||
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
 |**1643**|[**MixerOneCircuitCurrentTemperatureSetpoint**](## "Heating Circuit 1: Flow or Room Temperature Setpoint")|O3EInt16|2|[°C](## "°C or °F (system configuration)")|**rw**||
 |**1664**|[**ElectricalEnergyStorageStateOfCharge**](## "SoC of Battery")|O3EInt8|1|%|ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 |**1684**|[**AmbientTemperatureSensor**](## "Actual Ambient Temperature")|*O3EComplexType*|9||ro||
@@ -4223,11 +4223,11 @@
 |**1599**|**SolarSecondaryDeltaTemperatureHysteresis**|RawCodec|4||ro||
 |**1600**|**BufferDischargeFunctionThreeWayValvePositionPercent**|RawCodec|2||ro||
 |**1601**|**FuelCellCondition**|RawCodec|1||ro||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
 | |- [ActivePowerDup](## "Active Power Duplicate")|O3EInt16|2|W|||
 | |- PadZeros|O3EInt16|2||||
@@ -4502,7 +4502,7 @@
 |**1832**|[**PhotovoltaicStringCurrent**](## "Current Photovoltaic Current per String (resolution is 1 Ampere)")|*O3EComplexType*|12||ro||
 | |- String1|O3EInt32|4|A|||
 | |- String2|O3EInt32|4|A|||
-| |- String3|O3EInt32|4|V|||
+| |- String3|O3EInt32|4|A|||
 |**1833**|[**PhotovoltaicStringVoltage**](## "Current Photovoltaic Voltage per String")|*O3EComplexType*|12||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 | |- String1|O3EInt32|4|V|||
 | |- String2|O3EInt32|4|V|||
@@ -14109,8 +14109,8 @@
 |**1599**|**SolarSecondaryDeltaTemperatureHysteresis**|RawCodec|4||ro||
 |**1600**|**BufferDischargeFunctionThreeWayValvePositionPercent**|RawCodec|2||ro||
 |**1601**|**FuelCellCondition**|RawCodec|1||ro||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
 |**1604**|**GatewayExternalTargetFlowTemperatureSetpoint**|RawCodec|2||**rw**||
 |**1605**|**GatewayExternalHeatEngineTargetOperationMode**|*O3EComplexType*|2||**rw**||
 |**1606**|**IntervalStrategyProperties**|*O3EComplexType*|8||**rw**||
