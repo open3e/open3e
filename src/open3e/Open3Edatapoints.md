@@ -1,6 +1,6 @@
 # Open3E - List of data points
-- Version of general data points: 20261212
-- Version of variant data points: 20261216
+- Version of general data points: 20261228
+- Version of variant data points: 20261227
 
 ### Remarks
 * Information on write access to data points (column Access) is based on documents of Viessmann
@@ -33,12 +33,22 @@
 | |- - State|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - State|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**258**|[**StatusDtcHistory**](## "History of status messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - State|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
 |**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|122||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Info|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|62||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Info|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
@@ -53,12 +63,27 @@
 | |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|122||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Warning|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|62||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Warning|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
@@ -69,12 +94,29 @@
 | |- - Warning|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|64||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
+| |- - Warning|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Error|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Error|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|124||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
+| |- - Error|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|64||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
 | |- - Error|O3EEnum|2||||
@@ -579,11 +621,11 @@
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
 | |- [Mode](## "Requested Operating Mode {0: Off, 1: Heating, 2: Parallel Operation: Heating HotWater, 3: Parallel Operation: Heating Cooling, 4: TestMode, 5: Cooling, 255: Automatic}")|O3EEnum|1||||
 | |- [State](## "Actual Operating Mode {0: Off, 1: Heating Reduced, 2: Heating Normal, 3: Heating Comfort, 4: Fixed Flow Temperature, 5: Frost Protection, 6: Energy Saving Reduced, 7: Energy Saving Normal, 8: Energy Saving Comfort, 9: Cooling Reduced, 10: Cooling Normal, 11: Cooling Comfort, 255: No request}")|O3EEnum|1||||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
 | |- [ActivePowerDup](## "Active Power Duplicate")|O3EInt16|2|W|||
 | |- PadZeros|O3EInt16|2||||
@@ -667,7 +709,7 @@
 |**1832**|[**PhotovoltaicStringCurrent**](## "Current Photovoltaic Current per String (resolution is 1 Ampere)")|*O3EComplexType*|12||ro||
 | |- String1|O3EInt32|4|A|||
 | |- String2|O3EInt32|4|A|||
-| |- String3|O3EInt32|4|V|||
+| |- String3|O3EInt32|4|A|||
 |**1833**|[**PhotovoltaicStringVoltage**](## "Current Photovoltaic Voltage per String")|*O3EComplexType*|12||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 | |- String1|O3EInt32|4|V|||
 | |- String2|O3EInt32|4|V|||
@@ -741,15 +783,23 @@
 | ---: | :--- | :---  | ---:   | :---: |  :---:  | :---         |
 |**256**|[**BusIdentification**](## "Device infos")|*O3EComplexType*|36||ro||
 |**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|122||ro||
+|**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|62||ro||
 |**258**|[**StatusDtcHistory**](## "History of status messages")|*O3EList*|122||ro||
 |**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|122||ro||
+|**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|62||ro||
 |**260**|[**InfoDtcHistory**](## "History of info messages")|*O3EList*|122||ro||
 |**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|122||ro||
+|**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|62||ro||
 |**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|122||ro||
+|**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|62||ro||
 |**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|122||ro||
+|**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|62||ro||
 |**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|124||ro||
+|**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|64||ro||
 |**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|122||ro||
+|**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|62||ro||
 |**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|124||ro||
+|**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|64||ro||
 |**268**|[**FlowTemperatureSensor**](## "Flow temperature in the primary circuit downstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**269**|[**ReturnTemperatureSensor**](## "Flow temperature in the primary circuit upstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**271**|[**DomesticHotWaterSensor**](## "Actual temperature domestic hot water buffer")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
@@ -786,8 +836,8 @@
 |**1392**|[**GeneratedDomesticHotWaterOutputMonthMatrix**](## "Generated Domestic Hot Water Output Per Month")|*O3EComplexType*|124||ro||
 |**1393**|[**GeneratedDomesticHotWaterOutputYearMatrix**](## "Generated Domestic Hot Water Output Per Year")|*O3EComplexType*|96||ro||
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
 |**1643**|[**MixerOneCircuitCurrentTemperatureSetpoint**](## "Heating Circuit 1: Flow or Room Temperature Setpoint")|O3EInt16|2|[°C](## "°C or °F (system configuration)")|**rw**||
 |**1664**|[**ElectricalEnergyStorageStateOfCharge**](## "SoC of Battery")|O3EInt8|1|%|ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 |**1684**|[**AmbientTemperatureSensor**](## "Actual Ambient Temperature")|*O3EComplexType*|9||ro||
@@ -846,12 +896,22 @@
 | |- - State|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - State|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**258**|[**StatusDtcHistory**](## "History of status messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - State|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
 |**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|122||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Info|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|62||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Info|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
@@ -866,12 +926,27 @@
 | |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - [Service](## "{0: NoServiceRequired, 1: HoursTillServiceExpired, 2: ReplaceSacrificialAnode, 4: RefillWaterSystem, 5: RegularMaintenanceActive, 6: OverhaulActive, 7: DurationOfLife, 8: BurnerOperatingHoursTillServiceExpired, 9: ServiceFuelCellSixMonthsTillServiceExpired, 10: ServiceFuelCellFiveMonthsTillServiceExpired, 11: ServiceFuelCellFourMonthsTillServiceExpired, 12: ServiceFuelCellThreeMonthsTillServiceExpired, 13: ServiceFuelCellTwoMonthTillServiceExpired, 14: ServiceFuelCellFourtyfiveDaysTillServiceExpired, 15: ServiceFuelCellOneMonthTillServiceExpired, 16: ServiceFuelCellSixMonthsTillOverhaulExpired, 17: ServiceFuelCellFiveMonthsTillOverhaulExpired, 18: ServiceFuelCellFourMonthsTillOverhaulExpired, 19: ServiceFuelCellThreeMonthsTillOverhaulExpired, 20: ServiceFuelCellTwoMonthTillOverhaulExpired, 21: ServiceFuelCellFourtyfiveDaysTillOverhaulExpired, 22: ServiceFuelCellOneMonthTillOverhaulExpired, 23: ServiceFuelCellSixMonthsTillEndOfLife, 24: ServiceFuelCellFiveMonthsTillEndOfLife, 25: ServiceFuelCellFourMonthsTillEndOfLife, 26: ServiceFuelCellThreeMonthsTillEndOfLife, 27: ServiceFuelCellTwoMonthTillEndOfLife, 28: ServiceFuelCellFourtyfiveDaysTillEndOfLife, 29: ServiceFuelCellOneMonthTillEndOfLife, 30: BalancingInProgress, 31: BackupPowerFunctionActive, 32: BatteryLow, 33: BatteryDeviceTurnedOff, 34: MaintenanceIntervalHydraulicFilterExpired, 35: MaintenanceIntervalVentilationFilterExpired, 36: ContaminationAirFilter, 37: LagDeviceDtcReported, 65533: ViewedServiceList, 65534: ServiceDoneSuccessful}")|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|122||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Warning|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|62||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Warning|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
@@ -882,12 +957,29 @@
 | |- - Warning|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|64||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
+| |- - Warning|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|122||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- - Error|O3EEnum|2||||
 | |- - [DateTime](## "Date of event")|O3EDateTime|8||||
 | |- - Unknown|RawCodec|2||||
+|**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|62||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- - Error|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
 |**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|124||ro||
+| |- [Count](## "Number of entries listed")|O3EByteVal|2||||
+| |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
+| |- - Error|O3EEnum|2||||
+| |- - [DateTime](## "Date of event")|O3EDateTime|8||||
+| |- - Unknown|RawCodec|2||||
+|**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|64||ro||
 | |- [Count](## "Number of entries listed")|O3EByteVal|2||||
 | |- [GrandTotal](## "Total number of entries")|O3EByteVal|2||||
 | |- - Error|O3EEnum|2||||
@@ -911,7 +1003,13 @@
 | |- Maximum|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- Average|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- [SensorStatus](## "{0: no_error, 1: interruption, 2: short_circuit, 3: electrical_fault, 4: not_available, 5: invalidates}")|O3EEnum|1||||
-|**272**|**DomesticHotWaterFlowSensor**|RawCodec|10||ro||
+|**272**|[**DomesticHotWaterFlowSensor**](## "Domestic hot water flow sensor")|*O3EComplexType*|10||ro|[Link](https://github.com/open3e/open3e/discussions/442)|
+| |- Actual|O3EInt16|2|l/min|||
+| |- Minimum|O3EInt16|2|l/min|||
+| |- Maximum|O3EInt16|2|l/min|||
+| |- Average|O3EInt16|2|l/min|||
+| |- [SensorStatus](## "{0: no_error, 1: interruption, 2: short_circuit, 3: electrical_fault, 4: not_available, 5: invalidates}")|O3EEnum|1||||
+| |- [TapActive](## "Domestic hot water tapping active (0: no, 1: yes)")|O3EByteVal|1||||
 |**273**|[**SolarRoofTemperatureSensor**](## "Actual collector temperature value")|*O3EComplexType*|9||ro||
 | |- Actual|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- Minimum|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
@@ -1157,7 +1255,7 @@
 | |- [TimeFormat](## "{0: TwentyFourHours, 1: TwelveHours}")|O3EEnum|1||||
 | |- TimeZone|O3EByteVal|1||||
 | |- Unknown|RawCodec|1||||
-|**386**|**DiverterValveTargetPosition**|O3EByteVal|1||**rw**||
+|**386**|[**DiverterValveTargetPosition**](## "Requested position of the diverter valve {0: CentralHeating, 1: MidPosition, 2: DomesticHotWater, 3: Driving}")|O3EEnum|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**388**|[**ElectronicExpansionValveOneTargetPositionPercent**](## "Target position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|**rw**||
 |**389**|[**ElectronicExpansionValveOneCurrentPositionPercent**](## "Actual position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|ro||
 |**390**|[**ElectronicExpansionValveTwoTargetPositionPercent**](## "Target position expansion valve two (evaporator outlet)")|O3EInt8|1|%|**rw**||
@@ -2158,6 +2256,7 @@
 | |- Unknown|RawCodec|1||||
 |**1044**|**SecondaryCentralHeatingPump**|RawCodec|2||ro||
 |**1047**|**TimeSeriesRecordedFlowTemperatureSensor**|RawCodec|11||ro||
+|**1047**|**TimeSeriesRecordedFlowTemperatureSensor**|RawCodec|55||ro||
 |**1084**|**FlowTemperatureMinimumMaximumLimit**|RawCodec|4||**rw**||
 |**1085**|**DomesticHotWaterHysteresis**|*O3EComplexType*|4||**rw**||
 | |- SetpointSwitchOn|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
@@ -2169,6 +2268,7 @@
 |**1089**|**InsideAirBypass**|O3EByteVal|1||ro||
 |**1090**|**EnvironmentAirQuality**|RawCodec|9||ro||
 |**1093**|**ExhaustPipeLength**|RawCodec|2||ro||
+|**1093**|**ExhaustPipeLength**|RawCodec|3||ro||
 |**1096**|**ResetEnergyManagerDataCollector**|O3EByteVal|1||ro||
 |**1097**|**ElectricityPrice**|*O3EComplexType*|20||ro||
 | |- Unknown1|RawCodec|4||||
@@ -2221,7 +2321,7 @@
 | |- VIN6|O3EUtf8|16||||
 |**1136**|**SolarProperty**|RawCodec|4||ro||
 |**1137**|**ServiceModeActivation**|O3EByteVal|1||ro||
-|**1138**|**AccentLedBar**|RawCodec|1||ro||
+|**1138**|[**AccentLedBar**](## "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing {0: Off, 1: On}")|O3EEnum|1||**rw**|[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)|
 |**1139**|**CentralHeatingCurveAdaptionParameter**|*O3EComplexType*|7||**rw**||
 | |- TemperatureHigh|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
 | |- TemperatureLow|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
@@ -3963,7 +4063,7 @@
 |**1398**|**MixerFourCircuitSummerSavingTemperatureThreshold**|*O3EComplexType*|3||**rw**||
 | |- State|O3EByteVal|1||||
 | |- Temperature|O3EInt16|2|[°C](## "°C or °F (system configuration)")|||
-|**1411**|**ResetServiceInterval**|O3EByteVal|1||ro||
+|**1411**|[**ResetServiceInterval**](## "Write 1 to reset the service interval, reads back 0")|O3EByteVal|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/437)|
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
 | |- [Mode](## "Requested Operating Mode {0: Off, 1: Heating, 2: Parallel Operation: Heating HotWater, 3: Parallel Operation: Heating Cooling, 4: TestMode, 5: Cooling, 255: Automatic}")|O3EEnum|1||||
 | |- [State](## "Actual Operating Mode {0: Off, 1: Heating Reduced, 2: Heating Normal, 3: Heating Comfort, 4: Fixed Flow Temperature, 5: Frost Protection, 6: Energy Saving Reduced, 7: Energy Saving Normal, 8: Energy Saving Comfort, 9: Cooling Reduced, 10: Cooling Normal, 11: Cooling Comfort, 255: No request}")|O3EEnum|1||||
@@ -4123,11 +4223,11 @@
 |**1599**|**SolarSecondaryDeltaTemperatureHysteresis**|RawCodec|4||ro||
 |**1600**|**BufferDischargeFunctionThreeWayValvePositionPercent**|RawCodec|2||ro||
 |**1601**|**FuelCellCondition**|RawCodec|1||ro||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
-| |- [ActivePower](## "Active Power")|O3EInt16|2|W|||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
+| |- [ActivePower](## "Active Power at the grid connection, positive: grid supply, negative: feed-in")|O3EInt16|2|W|||
 | |- [ReactivePower](## "Reactive Power")|O3EInt16|2|VA|||
 | |- [ActivePowerDup](## "Active Power Duplicate")|O3EInt16|2|W|||
 | |- PadZeros|O3EInt16|2||||
@@ -4142,7 +4242,7 @@
 | |- unknown|RawCodec|1||||
 | |- BurnerOffMinTime|O3EInt16|2|min|||
 | |- BurnerOffMaxTime|O3EInt16|2|min|||
-| |- IntegralValue|O3EInt16|2|50 K x min|||
+| |- IntegralValue|O3EInt16|2|K x min|||
 |**1607**|**MalfunctionUnitBlocked**|O3EByteVal|1||ro||
 |**1608**|**DifferentialTemperatureControllerHeatSourceTemperatureSensor**|*O3EComplexType*|9||ro||
 | |- Actual|O3EInt16|2||||
@@ -4402,7 +4502,7 @@
 |**1832**|[**PhotovoltaicStringCurrent**](## "Current Photovoltaic Current per String (resolution is 1 Ampere)")|*O3EComplexType*|12||ro||
 | |- String1|O3EInt32|4|A|||
 | |- String2|O3EInt32|4|A|||
-| |- String3|O3EInt32|4|V|||
+| |- String3|O3EInt32|4|A|||
 |**1833**|[**PhotovoltaicStringVoltage**](## "Current Photovoltaic Voltage per String")|*O3EComplexType*|12||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
 | |- String1|O3EInt32|4|V|||
 | |- String2|O3EInt32|4|V|||
@@ -13439,19 +13539,27 @@
 | ---: | :--- | :---  | ---:   | :---: |  :---:  | :---         |
 |**256**|[**BusIdentification**](## "Device infos")|*O3EComplexType*|36||ro||
 |**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|122||ro||
+|**257**|[**StatusDtcList**](## "List of active status messages")|*O3EList*|62||ro||
 |**258**|[**StatusDtcHistory**](## "History of status messages")|*O3EList*|122||ro||
 |**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|122||ro||
+|**259**|[**InfoDtcList**](## "List of active info messages")|*O3EList*|62||ro||
 |**260**|[**InfoDtcHistory**](## "History of info messages")|*O3EList*|122||ro||
 |**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|122||ro||
+|**261**|[**ServiceDtcList**](## "List of active service messages")|*O3EList*|62||ro||
 |**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|122||ro||
+|**262**|[**ServiceDtcHistory**](## "History of service messages")|*O3EList*|62||ro||
 |**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|122||ro||
+|**263**|[**WarningDtcList**](## "List of active warning messages")|*O3EList*|62||ro||
 |**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|124||ro||
+|**264**|[**WarningDtcHistory**](## "History of warning messages")|*O3EList*|64||ro||
 |**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|122||ro||
+|**265**|[**ErrorDtcList**](## "List of active error messages")|*O3EList*|62||ro||
 |**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|124||ro||
+|**266**|[**ErrorDtcHistory**](## "History of error messages")|*O3EList*|64||ro||
 |**268**|[**FlowTemperatureSensor**](## "Flow temperature in the primary circuit downstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**269**|[**ReturnTemperatureSensor**](## "Flow temperature in the primary circuit upstream from the heat generator")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**271**|[**DomesticHotWaterSensor**](## "Actual temperature domestic hot water buffer")|*O3EComplexType*|9||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
-|**272**|**DomesticHotWaterFlowSensor**|RawCodec|10||ro||
+|**272**|[**DomesticHotWaterFlowSensor**](## "Domestic hot water flow sensor")|*O3EComplexType*|10||ro|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**273**|[**SolarRoofTemperatureSensor**](## "Actual collector temperature value")|*O3EComplexType*|9||ro||
 |**274**|[**OutsideTemperatureSensor**](## "Outside temperature value")|*O3EComplexType*|9||ro||
 |**275**|[**SolarBottomTemperatureSensor**](## "Actual collector return temperature value")|*O3EComplexType*|9||ro||
@@ -13500,7 +13608,7 @@
 |**380**|**PointOfCommonCouplingPhaseThree**|*O3EComplexType*|4||ro||
 |**381**|[**CentralHeatingPump**](## "Status of the primary circuit pump")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/discussions/212)|
 |**382**|**UnitsAndFormats**|*O3EComplexType*|5||ro||
-|**386**|**DiverterValveTargetPosition**|O3EByteVal|1||**rw**||
+|**386**|[**DiverterValveTargetPosition**](## "Requested position of the diverter valve {0: CentralHeating, 1: MidPosition, 2: DomesticHotWater, 3: Driving}")|O3EEnum|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/442)|
 |**388**|[**ElectronicExpansionValveOneTargetPositionPercent**](## "Target position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|**rw**||
 |**389**|[**ElectronicExpansionValveOneCurrentPositionPercent**](## "Actual position expansion valve one (secondary heat exchanger outlet)")|O3EInt8|1|%|ro||
 |**390**|[**ElectronicExpansionValveTwoTargetPositionPercent**](## "Target position expansion valve two (evaporator outlet)")|O3EInt8|1|%|**rw**||
@@ -13780,6 +13888,7 @@
 |**1043**|[**AllengraSensor**](## "Flow rate and temperature in the primary circuit of the heat generator. Returns 0 on some devices which provide the flow rate with DID 3737 on the outdoor unit instead")|*O3EComplexType*|5||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)|
 |**1044**|**SecondaryCentralHeatingPump**|RawCodec|2||ro||
 |**1047**|**TimeSeriesRecordedFlowTemperatureSensor**|RawCodec|11||ro||
+|**1047**|**TimeSeriesRecordedFlowTemperatureSensor**|RawCodec|55||ro||
 |**1084**|**FlowTemperatureMinimumMaximumLimit**|RawCodec|4||**rw**||
 |**1085**|**DomesticHotWaterHysteresis**|*O3EComplexType*|4||**rw**||
 |**1087**|**MaximumDomesticHotWaterLoadingTime**|*O3EComplexType*|2||ro||
@@ -13787,6 +13896,7 @@
 |**1089**|**InsideAirBypass**|O3EByteVal|1||ro||
 |**1090**|**EnvironmentAirQuality**|RawCodec|9||ro||
 |**1093**|**ExhaustPipeLength**|RawCodec|2||ro||
+|**1093**|**ExhaustPipeLength**|RawCodec|3||ro||
 |**1096**|**ResetEnergyManagerDataCollector**|O3EByteVal|1||ro||
 |**1097**|**ElectricityPrice**|*O3EComplexType*|20||ro||
 |**1098**|**GasProperties**|*O3EComplexType*|20||ro||
@@ -13802,7 +13912,7 @@
 |**1132**|**ViessmannIdentificationNumberListInternal**|*O3EComplexType*|97||ro||
 |**1136**|**SolarProperty**|RawCodec|4||ro||
 |**1137**|**ServiceModeActivation**|O3EByteVal|1||ro||
-|**1138**|**AccentLedBar**|RawCodec|1||ro||
+|**1138**|[**AccentLedBar**](## "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing {0: Off, 1: On}")|O3EEnum|1||**rw**|[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)|
 |**1139**|**CentralHeatingCurveAdaptionParameter**|*O3EComplexType*|7||**rw**||
 |**1165**|**BackendConnectionStatus**|O3EByteVal|1||ro||
 |**1166**|**ResetDtcHistory**|RawCodec|5||ro||
@@ -13919,7 +14029,7 @@
 |**1396**|**MixerTwoCircuitSummerSavingTemperatureThreshold**|*O3EComplexType*|3||**rw**||
 |**1397**|**MixerThreeCircuitSummerSavingTemperatureThreshold**|*O3EComplexType*|3||**rw**||
 |**1398**|**MixerFourCircuitSummerSavingTemperatureThreshold**|*O3EComplexType*|3||**rw**||
-|**1411**|**ResetServiceInterval**|O3EByteVal|1||ro||
+|**1411**|[**ResetServiceInterval**](## "Write 1 to reset the service interval, reads back 0")|O3EByteVal|1||**rw**|[Link](https://github.com/open3e/open3e/discussions/437)|
 |**1415**|[**MixerOneCircuitOperationState**](## "Heating curcuit 1: Operating Mode")|*O3EComplexType*|2||**rw**||
 |**1416**|[**MixerTwoCircuitOperationState**](## "Heating curcuit 2: Operating Mode")|*O3EComplexType*|2||**rw**||
 |**1417**|[**MixerThreeCircuitOperationState**](## "Heating curcuit 3: Operating Mode")|*O3EComplexType*|2||**rw**||
@@ -13999,8 +14109,8 @@
 |**1599**|**SolarSecondaryDeltaTemperatureHysteresis**|RawCodec|4||ro||
 |**1600**|**BufferDischargeFunctionThreeWayValvePositionPercent**|RawCodec|2||ro||
 |**1601**|**FuelCellCondition**|RawCodec|1||ro||
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
-|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling")|*O3EComplexType*|12||ro||
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|4||ro|[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)|
+|**1603**|[**PointOfCommonCouplingPower**](## "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)")|*O3EComplexType*|12||ro||
 |**1604**|**GatewayExternalTargetFlowTemperatureSetpoint**|RawCodec|2||**rw**||
 |**1605**|**GatewayExternalHeatEngineTargetOperationMode**|*O3EComplexType*|2||**rw**||
 |**1606**|**IntervalStrategyProperties**|*O3EComplexType*|8||**rw**||

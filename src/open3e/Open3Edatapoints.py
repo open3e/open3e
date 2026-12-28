@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261212",
+    "Version": "20261228",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -38,7 +38,7 @@ dataIdentifiers = {
         268 : O3EComplexType(9, "FlowTemperatureSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates", desc="Actual state of sensor")], desc="Flow temperature in the primary circuit downstream from the heat generator", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)", acc="ro"),    #data-points-relevant-for-heat-pump-curcuit-of-vitocal-250)"),
         269 : O3EComplexType(9, "ReturnTemperatureSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates")], desc="Flow temperature in the primary circuit upstream from the heat generator", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)", acc="ro"),    #data-points-relevant-for-heat-pump-curcuit-of-vitocal-250)"),
         271 : O3EComplexType(9, "DomesticHotWaterSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates")], desc="Actual temperature domestic hot water buffer", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vitocal-250)", acc="ro"),
-        272 : RawCodec(10, "DomesticHotWaterFlowSensor", acc="ro"),
+        272 : O3EComplexType(10, "DomesticHotWaterFlowSensor", [O3EInt16(2, "Actual", unit="l/min"), O3EInt16(2, "Minimum", unit="l/min"), O3EInt16(2, "Maximum", unit="l/min"), O3EInt16(2, "Average", unit="l/min"), O3EEnum(1, "SensorStatus", "SensorStates"), O3EByteVal(1, "TapActive", desc="Domestic hot water tapping active (0: no, 1: yes)")], desc="Domestic hot water flow sensor", info="[Link](https://github.com/open3e/open3e/discussions/442)", acc="ro"),    # structure from Viessmann documentation, refer to discussion #442
         273 : O3EComplexType(9, "SolarRoofTemperatureSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates")], desc="Actual collector temperature value", acc="ro"),
         274 : O3EComplexType(9, "OutsideTemperatureSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates")], desc="Outside temperature value", acc="ro"),
         275 : O3EComplexType(9, "SolarBottomTemperatureSensor", [O3EInt16(2, "Actual", signed=True, unit="°C"), O3EInt16(2, "Minimum", signed=True, unit="°C"), O3EInt16(2, "Maximum", signed=True, unit="°C"), O3EInt16(2, "Average", signed=True, unit="°C"), O3EEnum(1, "SensorStatus", "SensorStates")], desc="Actual collector return temperature value", acc="ro"),
@@ -87,7 +87,7 @@ dataIdentifiers = {
         380 : O3EComplexType(4, "PointOfCommonCouplingPhaseThree", [O3EInt16(2, "ActivePower", scale=1.0, signed=True), O3EInt16(2, "ReactivePower", scale=1.0, signed=True)], acc="ro"),
         381 : O3EComplexType(4, "CentralHeatingPump", [O3EByteVal(1, "State"), O3EInt8(1, "TargetValue", scale=1.0, unit="%"), O3EInt8(1, "Actual", scale=1.0, unit="%"), RawCodec(1, "Unknown")], desc="Status of the primary circuit pump", info="[Link](https://github.com/open3e/open3e/discussions/212)", acc="ro"),    # Unit %, MyHomeMyData, see discussion #212
         382 : O3EComplexType(5, "UnitsAndFormats", [O3EEnum(1, "Units", "Units"), O3EEnum(1, "DateFormat", "DateFormats"), O3EEnum(1, "TimeFormat", "TimeFormats"), O3EByteVal(1, "TimeZone"), RawCodec(1, "Unknown")], acc="ro"),
-        386 : O3EByteVal(1, "DiverterValveTargetPosition", acc="rw"),
+        386 : O3EEnum(1, "DiverterValveTargetPosition", "DiverterValvePositions", desc="Requested position of the diverter valve", info="[Link](https://github.com/open3e/open3e/discussions/442)", acc="rw"),    # enum from Viessmann documentation, refer to discussion #442
         388 : O3EInt8(1, "ElectronicExpansionValveOneTargetPositionPercent", scale=1.0, unit="%", desc="Target position expansion valve one (secondary heat exchanger outlet)", acc="rw"),
         389 : O3EInt8(1, "ElectronicExpansionValveOneCurrentPositionPercent", scale=1.0, unit="%", desc="Actual position expansion valve one (secondary heat exchanger outlet)", acc="ro"),
         390 : O3EInt8(1, "ElectronicExpansionValveTwoTargetPositionPercent", scale=1.0, unit="%", desc="Target position expansion valve two (evaporator outlet)", acc="rw"),
@@ -366,7 +366,7 @@ dataIdentifiers = {
         1132 : O3EComplexType(97, "ViessmannIdentificationNumberListInternal", [O3EByteVal(1, "Count"), O3EUtf8(16, "VIN1"), O3EUtf8(16, "VIN2"), O3EUtf8(16, "VIN3"), O3EUtf8(16, "VIN4"), O3EUtf8(16, "VIN5"), O3EUtf8(16, "VIN6")], acc="ro"),
         1136 : RawCodec(4, "SolarProperty", acc="ro"),
         1137 : O3EByteVal(1, "ServiceModeActivation", acc="ro"),
-        1138 : RawCodec(1, "AccentLedBar", acc="ro"),
+        1138 : O3EEnum(1, "AccentLedBar", "AccentLedBarStates", desc="Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing", info="[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)", acc="rw"),    # Vitodens 100-W, tested by PoleTransformer
         1139 : O3EComplexType(7, "CentralHeatingCurveAdaptionParameter", [O3EInt16(2, "TemperatureHigh", signed=True, unit="°C"), O3EInt16(2, "TemperatureLow", signed=True, unit="°C"), RawCodec(3, "Unknown")], acc="rw"),
         1165 : O3EByteVal(1, "BackendConnectionStatus", acc="ro"),
         1166 : RawCodec(5, "ResetDtcHistory", acc="ro"),
@@ -483,7 +483,7 @@ dataIdentifiers = {
         1396 : O3EComplexType(3, "MixerTwoCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
         1397 : O3EComplexType(3, "MixerThreeCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
         1398 : O3EComplexType(3, "MixerFourCircuitSummerSavingTemperatureThreshold", [O3EByteVal(1, "State"), O3EInt16(2, "Temperature", signed=True, unit="°C")], acc="rw"),
-        1411 : O3EByteVal(1, "ResetServiceInterval", acc="ro"),
+        1411 : O3EByteVal(1, "ResetServiceInterval", desc="Write 1 to reset the service interval, reads back 0", info="[Link](https://github.com/open3e/open3e/discussions/437)", acc="rw"),    # Vitodens 100-W B1HF-19, refer to discussion #437
         1415 : O3EComplexType(2, "MixerOneCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 1: Operating Mode", acc="rw"),
         1416 : O3EComplexType(2, "MixerTwoCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 2: Operating Mode", acc="rw"),
         1417 : O3EComplexType(2, "MixerThreeCircuitOperationState", [O3EEnum(1, "Mode", "OpModes", desc="Requested Operating Mode"), O3EEnum(1, "State", "OpStates", desc="Actual Operating Mode")], desc="Heating curcuit 3: Operating Mode", acc="rw"),
@@ -563,10 +563,10 @@ dataIdentifiers = {
         1599 : RawCodec(4, "SolarSecondaryDeltaTemperatureHysteresis", acc="ro"),
         1600 : RawCodec(2, "BufferDischargeFunctionThreeWayValvePositionPercent", acc="ro"),
         1601 : RawCodec(1, "FuelCellCondition", acc="ro"),
-        1603 : O3EComplexType(4, "PointOfCommonCouplingPower", [O3EInt16(2, "ActivePower", scale=1.0, signed=True, unit="W", desc="Active Power"), O3EInt16(2, "ReactivePower", scale=1.0, signed=True, unit="VA", desc="Reactive Power")], desc="Actual Power at Point of Common Coupling", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)", acc="ro"),
+        1603 : O3EComplexType(4, "PointOfCommonCouplingPower", [O3EInt16(2, "ActivePower", scale=1.0, signed=True, unit="W", desc="Active Power at the grid connection, positive: grid supply, negative: feed-in"), O3EInt16(2, "ReactivePower", scale=1.0, signed=True, unit="VA", desc="Reactive Power")], desc="Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)", acc="ro"),
         1604 : RawCodec(2, "GatewayExternalTargetFlowTemperatureSetpoint", acc="rw"),
         1605 : O3EComplexType(2, "GatewayExternalHeatEngineTargetOperationMode", [O3EByteVal(1, "Mode"), O3EByteVal(1, "State")], acc="rw"),
-        1606 : O3EComplexType(8, "IntervalStrategyProperties", [O3EByteVal(1, "State"), RawCodec(1, "unknown"), O3EInt16(2, "BurnerOffMinTime", unit="min"), O3EInt16(2, "BurnerOffMaxTime", unit="min"), O3EInt16(2, "IntegralValue", scale=1, unit="50 K x min")], acc="rw"),
+        1606 : O3EComplexType(8, "IntervalStrategyProperties", [O3EByteVal(1, "State"), RawCodec(1, "unknown"), O3EInt16(2, "BurnerOffMinTime", unit="min"), O3EInt16(2, "BurnerOffMaxTime", unit="min"), O3EInt16(2, "IntegralValue", unit="K x min")], acc="rw"),    # IntegralValue /10, raw 500 = 50.0 K x min in the service menu, refer to discussion #442
         1607 : O3EByteVal(1, "MalfunctionUnitBlocked", acc="ro"),
         1608 : O3EComplexType(9, "DifferentialTemperatureControllerHeatSourceTemperatureSensor", [O3EInt16(2, "Actual", signed=True), O3EInt16(2, "Minimum", signed=True), O3EInt16(2, "Maximum", signed=True), O3EInt16(2, "Average", signed=True), O3EEnum(1, "SensorStatus", "SensorStates")], acc="ro"),
         1609 : O3EComplexType(9, "DifferentialTemperatureControllerHeatSinkTemperatureSensor", [O3EInt16(2, "Actual", signed=True), O3EInt16(2, "Minimum", signed=True), O3EInt16(2, "Maximum", signed=True), O3EInt16(2, "Average", signed=True), O3EEnum(1, "SensorStatus", "SensorStates")], acc="ro"),
@@ -690,7 +690,7 @@ dataIdentifiers = {
         1829 : O3EComplexType(4, "InverterElectricalEnergyStorageMaximumNominalDischargePower", [O3EInt16(2, "Power", scale=1.0, unit="W"), RawCodec(2, "Unknown")], desc="Nominal Electrical Power of Inverter for Discharging", acc="ro"),
         1830 : O3EComplexType(4, "InverterElectricalEnergyStorageCurrentMaximumlDishargePower", [O3EInt16(2, "Power", scale=1.0, unit="W"), RawCodec(2, "Unknown")], desc="Maximum Electrical Power of Inverter for Discharging", acc="ro"),
         1831 : O3EComplexType(12, "PhotovoltaicCurrentStringPower", [O3EInt32(4, "String1", scale=1.0, signed=True, unit="W"), O3EInt32(4, "String2", scale=1.0, signed=True, unit="W"), O3EInt32(4, "String3", scale=1.0, signed=True, unit="W")], desc="Current Photovoltaic Power per String", acc="ro"),
-        1832 : O3EComplexType(12, "PhotovoltaicStringCurrent", [O3EInt32(4, "String1", scale=1.0, signed=True, unit="A"), O3EInt32(4, "String2", scale=1.0, signed=True, unit="A"), O3EInt32(4, "String3", scale=1.0, signed=True, unit="V")], desc="Current Photovoltaic Current per String (resolution is 1 Ampere)", acc="ro"),
+        1832 : O3EComplexType(12, "PhotovoltaicStringCurrent", [O3EInt32(4, "String1", scale=1.0, signed=True, unit="A"), O3EInt32(4, "String2", scale=1.0, signed=True, unit="A"), O3EInt32(4, "String3", scale=1.0, signed=True, unit="A")], desc="Current Photovoltaic Current per String (resolution is 1 Ampere)", acc="ro"),
         1833 : O3EComplexType(12, "PhotovoltaicStringVoltage", [O3EInt32(4, "String1", scale=1000.0, signed=True, unit="V"), O3EInt32(4, "String2", scale=1000.0, signed=True, unit="V"), O3EInt32(4, "String3", scale=1000.0, signed=True, unit="V")], desc="Current Photovoltaic Voltage per String", info="[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)", acc="ro"),
         1834 : O3EComplexType(4, "ElectricalEnergyStorageStateOfEnergy", [O3EInt16(2, "StateOfEnergy", scale=1.0, unit="Wh"), RawCodec(2, "Unknown")], desc="SoC of Battery", acc="ro"),
         1835 : RawCodec(20, "ManufacturerProperties", acc="ro"),

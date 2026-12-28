@@ -1015,12 +1015,92 @@
     }
   },
   "272": {
-    "codec": "RawCodec",
+    "codec": "O3EComplexType",
     "len": 10,
     "id": "DomesticHotWaterFlowSensor",
     "args": {
-      "desc": "",
-      "info": "",
+      "subTypes": [
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Actual",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Minimum",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Maximum",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EInt16",
+          "len": 2,
+          "id": "Average",
+          "args": {
+            "scale": 10.0,
+            "signed": false,
+            "decimals": 0,
+            "unit": "l/min",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EEnum",
+          "len": 1,
+          "id": "SensorStatus",
+          "args": {
+            "listStr": "SensorStates",
+            "desc": "",
+            "info": "",
+            "acc": ""
+          }
+        },
+        {
+          "codec": "O3EByteVal",
+          "len": 1,
+          "id": "TapActive",
+          "args": {
+            "unit": "",
+            "desc": "Domestic hot water tapping active (0: no, 1: yes)",
+            "info": "",
+            "acc": ""
+          }
+        }
+      ],
+      "desc": "Domestic hot water flow sensor",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/442)",
       "acc": "ro"
     }
   },
@@ -4211,13 +4291,13 @@
     }
   },
   "386": {
-    "codec": "O3EByteVal",
+    "codec": "O3EEnum",
     "len": 1,
     "id": "DiverterValveTargetPosition",
     "args": {
-      "unit": "",
-      "desc": "",
-      "info": "",
+      "listStr": "DiverterValvePositions",
+      "desc": "Requested position of the diverter valve",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/442)",
       "acc": "rw"
     }
   },
@@ -15717,13 +15797,14 @@
     }
   },
   "1138": {
-    "codec": "RawCodec",
+    "codec": "O3EEnum",
     "len": 1,
     "id": "AccentLedBar",
     "args": {
-      "desc": "",
-      "info": "",
-      "acc": "ro"
+      "listStr": "AccentLedBarStates",
+      "desc": "Lightguide (LED bar) of the device, 0: off, 1: on. Writable on the main ECU, the HMI rejects writing",
+      "info": "[Link](https://github.com/MyHomeMyData/E3onCAN/pull/36)",
+      "acc": "rw"
     }
   },
   "1139": {
@@ -39499,9 +39580,9 @@
     "id": "ResetServiceInterval",
     "args": {
       "unit": "",
-      "desc": "",
-      "info": "",
-      "acc": "ro"
+      "desc": "Write 1 to reset the service interval, reads back 0",
+      "info": "[Link](https://github.com/open3e/open3e/discussions/437)",
+      "acc": "rw"
     }
   },
   "1415": {
@@ -41295,7 +41376,7 @@
             "signed": true,
             "decimals": 0,
             "unit": "W",
-            "desc": "Active Power",
+            "desc": "Active Power at the grid connection, positive: grid supply, negative: feed-in",
             "info": "",
             "acc": ""
           }
@@ -41315,7 +41396,7 @@
           }
         }
       ],
-      "desc": "Actual Power at Point of Common Coupling",
+      "desc": "Actual Power at Point of Common Coupling (ActivePower positive: grid supply, negative: feed-in)",
       "info": "[Link](https://github.com/open3e/open3e/wiki/036-DoI-%E2%80%90-Data-points-of-Interest/#data-points-of-vx3)",
       "acc": "ro"
     }
@@ -41424,10 +41505,10 @@
           "len": 2,
           "id": "IntegralValue",
           "args": {
-            "scale": 1,
+            "scale": 10.0,
             "signed": false,
             "decimals": 0,
-            "unit": "50 K x min",
+            "unit": "K x min",
             "desc": "",
             "info": "",
             "acc": ""
@@ -44610,7 +44691,7 @@
             "scale": 1.0,
             "signed": true,
             "decimals": 0,
-            "unit": "V",
+            "unit": "A",
             "desc": "",
             "info": "",
             "acc": ""
@@ -115984,5 +116065,5 @@
       "acc": "ro"
     }
   },
-  "Version": "20261212"
+  "Version": "20261228"
 }

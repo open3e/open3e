@@ -439,6 +439,17 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.11.0 (2026-12-28)
+* **Breaking change: output format of DIDs 272, 386 and 1138** (1138 see below). Users evaluating these DIDs via MQTT or Home Assistant have to adapt:
+  * DID 272 `DomesticHotWaterFlowSensor` is decoded now instead of a hex string: `Actual`, `Minimum`, `Maximum`, `Average` in l/min, `SensorStatus` and `TapActive` (0/1, domestic hot water tapping active)
+  * DID 386 `DiverterValveTargetPosition` is an enum now (`{"ID": 2, "Text": "DomesticHotWater"}` instead of `2`): 0 CentralHeating, 1 MidPosition, 2 DomesticHotWater, 3 Driving
+
+  Thanks to M99099 for the measurements, refer to discussion #442
+* Fixed: DID 1606 `IntervalStrategyProperties`, `IntegralValue` is scaled by 1/10 now, unit K x min. A raw value of 500 is 50.0 K x min as in the service menu, open3e showed 500. As the DID is writable, writing 50 used to set 5.0 K x min. If you write 1606 already, divide your values by 10, e.g. write 100.0 instead of 1000. Thanks to M99099, refer to discussion #442
+* DID 1411 `ResetServiceInterval` is writable now: writing 1 resets the service interval (reported for a Vitodens 100-W, not yet tested with open3e). Variants for a Vitodens 100-W: shorter DTC lists 257, 259, 261-266 (5 entries), 1047 and 1093. Thanks to kruegchen, refer to discussion #437
+* DID 1138 `AccentLedBar` (lightguide, LED bar) is writable now and decoded as enum: `{"ID": 1, "Text": "On"}` instead of `"01"`, write `Off` or `On`. Tested on a Vitodens 100-W, the HMI rejects writing. Thanks to PoleTransformer, refer to [E3onCAN PR #36](https://github.com/MyHomeMyData/E3onCAN/pull/36)
+* DID 1832 `PhotovoltaicStringCurrent`: unit of `String3` is A now (was V). DID 1603 `PointOfCommonCouplingPower`: the description states the sign of `ActivePower` (positive: grid supply, negative: feed-in). Thanks to PaulSchwanitz, refer to discussion #443
+
 ### 0.10.0 (2026-12-23)
 * **Breaking change: option `-dev` removed**, together with the device lists `Open3EdatapointsVcal.py`, `…Vdens.py`, `…Vair.py` and `…Vx3.py`. These lists had not been maintained for a long time and lacked most of the newer data points. Only users of `-dev` need to act: run `open3e_depictSystem` once, open3e then uses the `devices.json` it creates by default. Calling open3e with `-dev` stops with a hint. An existing `devices.json` keeps working unchanged, unless its `dpList` was edited by hand to point to one of the removed files. Thanks to philippoo66 and Dreman65 for checking, refer to issue #433
 * DID 961 `SecurityAlgorithmNumber` with length 1 (Vitodens) is a variant now, taken over from the former Vitodens list

@@ -2652,6 +2652,18 @@ E3Enums = {
         1: "Fully opened",
     },
 
+    "DiverterValvePositions": {
+        0: "CentralHeating",
+        1: "MidPosition",
+        2: "DomesticHotWater",
+        3: "Driving",
+    }, # from Viessmann documentation, used for DID 386, refer to discussion #442
+
+    "AccentLedBarStates": {
+        0: "Off",
+        1: "On",
+    }, # used for DID 1138, tested on a Vitodens 100-W, refer to MyHomeMyData/E3onCAN PR #36
+
     "DeviceDisplayModeStates": {
         0: "Standard",
         1: "Turned",
