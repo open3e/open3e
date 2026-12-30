@@ -1,5 +1,5 @@
 # Open3E - List of data points
-- Version of general data points: 20261228
+- Version of general data points: 20261230
 - Version of variant data points: 20261227
 
 ### Remarks
@@ -1409,7 +1409,9 @@
 | |- Duration|O3EByteVal|1||||
 |**439**|**BypassAvailableModes**|O3EByteVal|1||ro||
 |**449**|**ElectricalEnergyMatrix**|RawCodec|141||ro||
-|**451**|**ExternalAlternatingCurrentPowerSetpoint**|RawCodec|4||**rw**||
+|**451**|[**ExternalAlternatingCurrentPowerSetpoint**](## "External setpoint for AC power of inverter, positive: discharge, negative: charge. Limited by 1587, effective only if 921 Mode is set. Confirmed for Vitocharge VX3. Write Unknown as 0000")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+| |- ActivePower|O3EInt16|2|W|||
+| |- Unknown|RawCodec|2||||
 |**475**|**MixerOneCircuitThreeWayValvePositionPercent**|*O3EComplexType*|2||ro||
 | |- Setpoint|O3EInt8|1||||
 | |- Actual|O3EInt8|1||||
@@ -2064,7 +2066,7 @@
 |**918**|**TradeFairMode**|O3EByteVal|1||ro||
 |**919**|**OutsideTemperatureDampingFactor**|O3EInt16|2|min|ro||
 |**920**|**ThreeAxisAccelerationSensor**|RawCodec|36||ro||
-|**921**|[**ExternalAccessInProgress**](## "External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection)")|*O3EComplexType*|2||ro||
+|**921**|[**ExternalAccessInProgress**](## "External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection). On Vitocharge VX3, writing Mode 6 activates the external setpoint 451, Mode 0 returns to normal operation. State is set by the device")|*O3EComplexType*|2||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
 | |- Mode|O3EByteVal|1||||
 | |- State|O3EByteVal|1||||
 |**922**|**ProductionTraceabilityByte**|O3EInt16|2||ro||
@@ -4202,9 +4204,15 @@
 |**1581**|**ElectricalEnergyStorageModuleFiveOperatingData**|RawCodec|139||ro||
 |**1582**|**ElectricalEnergyStorageModuleSixOperatingData**|RawCodec|139||ro||
 |**1585**|**IncreasedReturnTemperatureSetpoint**|RawCodec|2||**rw**||
-|**1587**|**ExternalAlternatingCurrentPowerSetpointMetaData**|RawCodec|4||**rw**||
-|**1588**|**AlternatingCurrentPowerSetpoint**|RawCodec|4||**rw**||
-|**1589**|**AlternatingCurrentPowerSetpointMetaData**|RawCodec|4||**rw**||
+|**1587**|[**ExternalAlternatingCurrentPowerSetpointMetaData**](## "Permitted range for external setpoint 451. Confirmed for Vitocharge VX3")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+| |- Minimum|O3EInt16|2|W|||
+| |- Maximum|O3EInt16|2|W|||
+|**1588**|[**AlternatingCurrentPowerSetpoint**](## "Setpoint for AC power of inverter currently in use, before limitation by 1587. With 921 Mode 0 it shows the internal setpoint of the energy manager. Actual power see 1824")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+| |- ActivePower|O3EInt16|2|W|||
+| |- Unknown|RawCodec|2||||
+|**1589**|[**AlternatingCurrentPowerSetpointMetaData**](## "Permitted range for setpoint 1588")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+| |- Minimum|O3EInt16|2|W|||
+| |- Maximum|O3EInt16|2|W|||
 |**1590**|**ElectricalEnergySystemOperationState**|RawCodec|6||**rw**||
 |**1591**|**ElectricalEnergyInverterOperationState**|RawCodec|6||**rw**||
 |**1592**|**ElectricalEnergyInverterPath**|RawCodec|1||ro||
@@ -4470,11 +4478,11 @@
 |**1819**|**SolarPumpConfigurationSelection**|O3EByteVal|1||ro||
 |**1822**|**ThreePhaseInverterCurrent**|RawCodec|51||ro||
 |**1823**|**ThreePhaseInverterVoltage**|RawCodec|27||ro||
-|**1824**|**ThreePhaseInverterCurrentPower**|*O3EComplexType*|16||ro||
-| |- cumulated|O3EInt32|4||||
-| |- L1|O3EInt32|4||||
-| |- L2|O3EInt32|4||||
-| |- L3|O3EInt32|4||||
+|**1824**|[**ThreePhaseInverterCurrentPower**](## "Actual AC power of inverter, positive: output, negative: charging from grid")|*O3EComplexType*|16||ro|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+| |- cumulated|O3EInt32|4|W|||
+| |- L1|O3EInt32|4|W|||
+| |- L2|O3EInt32|4|W|||
+| |- L3|O3EInt32|4|W|||
 |**1825**|**ThreePhaseInverterCurrentApparentPower**|*O3EComplexType*|16||ro||
 | |- cumulated|O3EInt32|4||||
 | |- L1|O3EInt32|4||||
@@ -13644,7 +13652,7 @@
 |**438**|**MixerEightCircuitRoomTemperatureSetpoint**|*O3EComplexType*|9||**rw**||
 |**439**|**BypassAvailableModes**|O3EByteVal|1||ro||
 |**449**|**ElectricalEnergyMatrix**|RawCodec|141||ro||
-|**451**|**ExternalAlternatingCurrentPowerSetpoint**|RawCodec|4||**rw**||
+|**451**|[**ExternalAlternatingCurrentPowerSetpoint**](## "External setpoint for AC power of inverter, positive: discharge, negative: charge. Limited by 1587, effective only if 921 Mode is set. Confirmed for Vitocharge VX3. Write Unknown as 0000")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
 |**475**|**MixerOneCircuitThreeWayValvePositionPercent**|*O3EComplexType*|2||ro||
 |**476**|**MixerTwoCircuitThreeWayValvePositionPercent**|*O3EComplexType*|2||ro||
 |**477**|**MixerThreeCircuitThreeWayValvePositionPercent**|*O3EComplexType*|2||ro||
@@ -13826,7 +13834,7 @@
 |**918**|**TradeFairMode**|O3EByteVal|1||ro||
 |**919**|**OutsideTemperatureDampingFactor**|O3EInt16|2|min|ro||
 |**920**|**ThreeAxisAccelerationSensor**|RawCodec|36||ro||
-|**921**|[**ExternalAccessInProgress**](## "External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection)")|*O3EComplexType*|2||ro||
+|**921**|[**ExternalAccessInProgress**](## "External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection). On Vitocharge VX3, writing Mode 6 activates the external setpoint 451, Mode 0 returns to normal operation. State is set by the device")|*O3EComplexType*|2||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
 |**922**|**ProductionTraceabilityByte**|O3EInt16|2||ro||
 |**923**|**RealTimeClockStatus**|RawCodec|8||ro||
 |**924**|**StartUpWizard**|O3EByteVal|1||ro||
@@ -14095,9 +14103,9 @@
 |**1581**|**ElectricalEnergyStorageModuleFiveOperatingData**|RawCodec|139||ro||
 |**1582**|**ElectricalEnergyStorageModuleSixOperatingData**|RawCodec|139||ro||
 |**1585**|**IncreasedReturnTemperatureSetpoint**|RawCodec|2||**rw**||
-|**1587**|**ExternalAlternatingCurrentPowerSetpointMetaData**|RawCodec|4||**rw**||
-|**1588**|**AlternatingCurrentPowerSetpoint**|RawCodec|4||**rw**||
-|**1589**|**AlternatingCurrentPowerSetpointMetaData**|RawCodec|4||**rw**||
+|**1587**|[**ExternalAlternatingCurrentPowerSetpointMetaData**](## "Permitted range for external setpoint 451. Confirmed for Vitocharge VX3")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+|**1588**|[**AlternatingCurrentPowerSetpoint**](## "Setpoint for AC power of inverter currently in use, before limitation by 1587. With 921 Mode 0 it shows the internal setpoint of the energy manager. Actual power see 1824")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
+|**1589**|[**AlternatingCurrentPowerSetpointMetaData**](## "Permitted range for setpoint 1588")|*O3EComplexType*|4||**rw**|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
 |**1590**|**ElectricalEnergySystemOperationState**|RawCodec|6||**rw**||
 |**1591**|**ElectricalEnergyInverterOperationState**|RawCodec|6||**rw**||
 |**1592**|**ElectricalEnergyInverterPath**|RawCodec|1||ro||
@@ -14229,7 +14237,7 @@
 |**1819**|**SolarPumpConfigurationSelection**|O3EByteVal|1||ro||
 |**1822**|**ThreePhaseInverterCurrent**|RawCodec|51||ro||
 |**1823**|**ThreePhaseInverterVoltage**|RawCodec|27||ro||
-|**1824**|**ThreePhaseInverterCurrentPower**|*O3EComplexType*|16||ro||
+|**1824**|[**ThreePhaseInverterCurrentPower**](## "Actual AC power of inverter, positive: output, negative: charging from grid")|*O3EComplexType*|16||ro|[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)|
 |**1825**|**ThreePhaseInverterCurrentApparentPower**|*O3EComplexType*|16||ro||
 |**1826**|**ThreePhaseInverterMaximunNominalPower**|*O3EComplexType*|4||ro||
 |**1827**|[**InverterElectricalEnergyStorageMaximumNominalChargePower**](## "Nominal Electrical Power of Inverter for Charging")|*O3EComplexType*|4||ro||
