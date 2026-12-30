@@ -21,7 +21,7 @@ from open3e.Open3Ecodecs import *
 
 dataIdentifiers = {
     "name": "general", 
-    "Version": "20261228",
+    "Version": "20261230",
     "dids" : 
     {
         256 : O3EComplexType(36, "BusIdentification", [O3EByteVal(1, "BusAddress"), O3EEnum(1, "BusType", "BusTypes"), O3EEnum(1, "DeviceProperty", "Devices"), O3EEnum(1, "DeviceFunction", "Devices"), O3ESoftVers(8, "SW-Version", desc="??.???.YYcw.ver"), O3ESoftVers(8, "HW-Version"), O3EUtf8(16, "VIN")], desc="Device infos", acc="ro"),
@@ -123,7 +123,7 @@ dataIdentifiers = {
         438 : O3EComplexType(9, "MixerEightCircuitRoomTemperatureSetpoint", [O3EInt16(2, "Comfort", signed=True), O3EInt16(2, "Standard", signed=True), O3EInt16(2, "Reduced", signed=True), O3EInt16(2, "Increased", signed=True), O3EByteVal(1, "Duration")], acc="rw"),
         439 : O3EByteVal(1, "BypassAvailableModes", acc="ro"),
         449 : RawCodec(141, "ElectricalEnergyMatrix", acc="ro"),
-        451 : RawCodec(4, "ExternalAlternatingCurrentPowerSetpoint", acc="rw"),
+        451 : O3EComplexType(4, "ExternalAlternatingCurrentPowerSetpoint", [O3EInt16(2, "ActivePower", scale=1.0, signed=True, unit="W"), RawCodec(2, "Unknown")], desc="External setpoint for AC power of inverter, positive: discharge, negative: charge. Limited by 1587, effective only if 921 Mode is set. Confirmed for Vitocharge VX3. Write Unknown as 0000", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="rw"),
         475 : O3EComplexType(2, "MixerOneCircuitThreeWayValvePositionPercent", [O3EInt8(1, "Setpoint", scale=1.0, signed=True), O3EInt8(1, "Actual", scale=1.0, signed=True)], acc="ro"),    #@wangnick 2025-02-08 Vitocal 250-A SW 2440, Issue #191
         476 : O3EComplexType(2, "MixerTwoCircuitThreeWayValvePositionPercent", [O3EInt8(1, "Setpoint", scale=1.0, signed=True), O3EInt8(1, "Actual", scale=1.0, signed=True)], acc="ro"),    #@wangnick 2025-02-08 Vitocal 250-A SW 2440, Issue #191
         477 : O3EComplexType(2, "MixerThreeCircuitThreeWayValvePositionPercent", [O3EInt8(1, "Setpoint", scale=1.0, signed=True), O3EInt8(1, "Actual", scale=1.0, signed=True)], acc="ro"),    #@wangnick 2025-02-08 Vitocal 250-A SW 2440, Issue #191
@@ -295,7 +295,7 @@ dataIdentifiers = {
         918 : O3EByteVal(1, "TradeFairMode", acc="ro"),
         919 : O3EInt16(2, "OutsideTemperatureDampingFactor", scale=1, unit="min", acc="ro"),
         920 : RawCodec(36, "ThreeAxisAccelerationSensor", acc="ro"),
-        921 : O3EComplexType(2, "ExternalAccessInProgress", [O3EByteVal(1, "Mode"), O3EByteVal(1, "State")], desc="External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection)", acc="ro"),
+        921 : O3EComplexType(2, "ExternalAccessInProgress", [O3EByteVal(1, "Mode"), O3EByteVal(1, "State")], desc="External requesting system. Mode: selected system (0: none, 1: DIO module, 2: BACnet, 3: KNX, 4: Modbus, 5: EEBus, 6: plug). State: connection status, same values (0: no connection). On Vitocharge VX3, writing Mode 6 activates the external setpoint 451, Mode 0 returns to normal operation. State is set by the device", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="rw"),
         922 : O3EInt16(2, "ProductionTraceabilityByte", acc="ro"),
         923 : RawCodec(8, "RealTimeClockStatus", acc="ro"),
         924 : O3EByteVal(1, "StartUpWizard", acc="ro"),
@@ -549,9 +549,9 @@ dataIdentifiers = {
         1581 : RawCodec(139, "ElectricalEnergyStorageModuleFiveOperatingData", acc="ro"),
         1582 : RawCodec(139, "ElectricalEnergyStorageModuleSixOperatingData", acc="ro"),
         1585 : RawCodec(2, "IncreasedReturnTemperatureSetpoint", acc="rw"),
-        1587 : RawCodec(4, "ExternalAlternatingCurrentPowerSetpointMetaData", acc="rw"),
-        1588 : RawCodec(4, "AlternatingCurrentPowerSetpoint", acc="rw"),
-        1589 : RawCodec(4, "AlternatingCurrentPowerSetpointMetaData", acc="rw"),
+        1587 : O3EComplexType(4, "ExternalAlternatingCurrentPowerSetpointMetaData", [O3EInt16(2, "Minimum", scale=1.0, signed=True, unit="W"), O3EInt16(2, "Maximum", scale=1.0, signed=True, unit="W")], desc="Permitted range for external setpoint 451. Confirmed for Vitocharge VX3", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="rw"),
+        1588 : O3EComplexType(4, "AlternatingCurrentPowerSetpoint", [O3EInt16(2, "ActivePower", scale=1.0, signed=True, unit="W"), RawCodec(2, "Unknown")], desc="Setpoint for AC power of inverter currently in use, before limitation by 1587. With 921 Mode 0 it shows the internal setpoint of the energy manager. Actual power see 1824", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="rw"),
+        1589 : O3EComplexType(4, "AlternatingCurrentPowerSetpointMetaData", [O3EInt16(2, "Minimum", scale=1.0, signed=True, unit="W"), O3EInt16(2, "Maximum", scale=1.0, signed=True, unit="W")], desc="Permitted range for setpoint 1588", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="rw"),
         1590 : RawCodec(6, "ElectricalEnergySystemOperationState", acc="rw"),
         1591 : RawCodec(6, "ElectricalEnergyInverterOperationState", acc="rw"),
         1592 : RawCodec(1, "ElectricalEnergyInverterPath", acc="ro"),
@@ -682,7 +682,7 @@ dataIdentifiers = {
         1819 : O3EByteVal(1, "SolarPumpConfigurationSelection", acc="ro"),
         1822 : RawCodec(51, "ThreePhaseInverterCurrent", acc="ro"),
         1823 : RawCodec(27, "ThreePhaseInverterVoltage", acc="ro"),
-        1824 : O3EComplexType(16, "ThreePhaseInverterCurrentPower", [O3EInt32(4, "cumulated", scale=1, signed=True), O3EInt32(4, "L1", scale=1, signed=True), O3EInt32(4, "L2", scale=1, signed=True), O3EInt32(4, "L3", scale=1, signed=True)], acc="ro"),
+        1824 : O3EComplexType(16, "ThreePhaseInverterCurrentPower", [O3EInt32(4, "cumulated", scale=1, signed=True, unit="W"), O3EInt32(4, "L1", scale=1, signed=True, unit="W"), O3EInt32(4, "L2", scale=1, signed=True, unit="W"), O3EInt32(4, "L3", scale=1, signed=True, unit="W")], desc="Actual AC power of inverter, positive: output, negative: charging from grid", info="[Link](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)", acc="ro"),
         1825 : O3EComplexType(16, "ThreePhaseInverterCurrentApparentPower", [O3EInt32(4, "cumulated", scale=1, signed=True), O3EInt32(4, "L1", scale=1, signed=True), O3EInt32(4, "L2", scale=1, signed=True), O3EInt32(4, "L3", scale=1, signed=True)], acc="ro"),
         1826 : O3EComplexType(4, "ThreePhaseInverterMaximunNominalPower", [O3EInt16(2, "Power", scale=1.0), RawCodec(2, "Unknown")], acc="ro"),
         1827 : O3EComplexType(4, "InverterElectricalEnergyStorageMaximumNominalChargePower", [O3EInt16(2, "Power", scale=1.0, unit="W"), RawCodec(2, "Unknown")], desc="Nominal Electrical Power of Inverter for Charging", acc="ro"),
