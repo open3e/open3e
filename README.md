@@ -439,6 +439,15 @@ If you want to work on the codebase you can clone the repository and work in "ed
 
 # Changelog
 
+### 0.11.1 (2026-12-30)
+* **Breaking change: output format of DIDs 451, 1587, 1588 and 1589.** They are decoded now instead of hex strings. Users evaluating or writing these DIDs via MQTT or Home Assistant have to adapt, writing a hex string needs `-raw` now:
+  * DID 451 `ExternalAlternatingCurrentPowerSetpoint`: `ActivePower` in W (positive: discharge, negative: charge) and `Unknown` (2 bytes, write `0000`)
+  * DID 1587 `ExternalAlternatingCurrentPowerSetpointMetaData`: `Minimum` and `Maximum` in W, permitted range for 451
+  * DID 1588 `AlternatingCurrentPowerSetpoint` and DID 1589 `AlternatingCurrentPowerSetpointMetaData`: same structure, setpoint currently in use (before limitation by 1587) and its range
+* DID 921 `ExternalAccessInProgress` is writable now: on a Vitocharge VX3, Mode 6 activates the external setpoint 451, Mode 0 returns to normal operation. Together with 1587 and 451 the battery can be charged from the grid or held. Confirmed on two VX3 with Vitocal, not yet tested on a VX3 without Vitocal. Refer to [discussion #219](https://github.com/open3e/open3e/discussions/219#discussioncomment-20881656)
+* DID 1824 `ThreePhaseInverterCurrentPower`: unit W, description states the sign (positive: output, negative: charging from grid). Values unchanged
+* Version of `Open3Eenums.py` updated (was not updated in 0.11.0)
+
 ### 0.11.0 (2026-12-28)
 * **Breaking change: output format of DIDs 272, 386 and 1138** (1138 see below). Users evaluating these DIDs via MQTT or Home Assistant have to adapt:
   * DID 272 `DomesticHotWaterFlowSensor` is decoded now instead of a hex string: `Actual`, `Minimum`, `Maximum`, `Average` in l/min, `SensorStatus` and `TapActive` (0/1, domestic hot water tapping active)
